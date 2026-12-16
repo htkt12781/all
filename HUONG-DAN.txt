@@ -1,0 +1,42 @@
+HƯỚNG DẪN ĐƯA BILL + POS LÊN https://salesbill-nu.vercel.app
+(Giữ nguyên api/, lib/, sw.js, icon.svg, vercel.json, package.json của dự án salesbill)
+
+Dự án salesbill hiện có cấu trúc:  src/public/ (index.html, sw.js, icon.svg, manifest...),
+src/api/ (scan, orders, line, cron), src/lib/core.js, src/vercel.json, src/package.json.
+Thư mục "gốc" để chạy lệnh deploy là thư mục chứa public/ và api/ (trong cấu trúc trên là thư mục src/).
+
+BƯỚC 1 - Sao lưu
+  Chép cả thư mục dự án ra một bản dự phòng.
+
+BƯỚC 2 - Ghép file (trong thư mục public/)
+  a) ĐỔI TÊN  public/index.html  ->  public/bill.html   (giữ nguyên nội dung, đây là app Chụp bill cũ)
+  b) Chép 3 file trong gói này vào public/ :
+       index.html            trang chủ 2 mục Chụp Ảnh / POS + Cài đặt khóa
+       pos.html              POS (đã tách PVI BH 1-1 / PVI BH MR, có PMH)
+       manifest.webmanifest  ghi đè file cũ
+
+BƯỚC 3 - Deploy (chọn 1 cách)
+  Cách A - Vercel CLI (khuyên dùng)
+     1. Cài Node.js, rồi:  npm i -g vercel
+     2. Mở terminal tại thư mục gốc dự án (thư mục chứa public/ và api/)
+     3. vercel login
+     4. vercel link      -> chọn team "12781", project "salesbill" (đã có sẵn)
+     5. vercel --prod
+        Nếu hỏi Root Directory, trả lời đúng với cách dự án đang cấu hình (Project Settings > General > Root Directory).
+  Cách B - Git
+     Nếu dự án đã nối GitHub: commit 4 file (bill.html, index.html, pos.html, manifest.webmanifest) rồi push, Vercel tự deploy.
+
+  KHÔNG cần đặt lại biến môi trường (APP_PASSCODE, GOOGLE_*, ANTHROPIC_API_KEY, LINE_*, CRON_SECRET, ...) vì giữ nguyên project.
+
+BƯỚC 4 - Kiểm tra sau khi deploy
+  1. Mở https://salesbill-nu.vercel.app  -> thấy 2 ô "Chụp Ảnh" và "POS".
+  2. Chụp Ảnh: mở được màn Chụp bill, nút Đơn giao / Hàng tặng / Báo cáo hoạt động; nút "‹ Trang chủ" quay lại.
+  3. POS: bấm PVI BH 1-1 và PVI BH MR, thử Tivi 8.000.000 -> thấy "+ PMH 200.000 đ" ở gói mở rộng.
+  4. Bánh răng: nhập 1234 -> vào Cài đặt: Mã truy cập Sale Bill, Mở cài đặt POS, Đổi mật khẩu khóa.
+  5. Trên điện thoại: xóa app cũ đã "Thêm vào màn hình chính" rồi thêm lại để nhận icon/tên mới.
+
+BƯỚC 5 - Apps Script (phần POS)
+  Dán Code.gs mới vào Apps Script, Deploy > Manage deployments > New version.
+  Vào Cài đặt POS dán link Web App /exec nếu khác (mặc định đã có sẵn).
+
+Nếu có sự cố: Vercel > salesbill > Deployments > chọn bản trước > "Promote to Production" để quay lại ngay.
