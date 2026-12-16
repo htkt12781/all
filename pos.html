@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Công cụ Tư vấn Bán hàng, Bảo hiểm & Thay lõi ĐMX</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; padding: 0 !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+    body { background: linear-gradient(180deg,#e0e7ff 0,#f1f5f9 220px) fixed; padding-bottom: 96px; }
+    @media (max-width:640px){ input,select{ font-size:16px !important; } }
+    .card-x { border-radius:18px !important; box-shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px -12px rgba(37,99,235,.18) !important; }
+    .step-badge { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:999px; background:#2563eb; color:#fff; font-size:12px; font-weight:700; margin-right:8px; }
+    .pill-btn { padding:.55rem .85rem !important; border-radius:999px !important; font-size:13px !important; }
+    #stickyBar { position:fixed; left:0; right:0; bottom:0; z-index:30; background:rgba(255,255,255,.96); backdrop-filter:blur(8px); border-top:1px solid #e2e8f0; box-shadow:0 -8px 24px -12px rgba(15,23,42,.25); padding:10px 14px calc(10px + env(safe-area-inset-bottom)); }
+    .pill-btn { transition: all 0.15s ease; user-select: none; }
+    .pill-btn.active { background-color: #2563eb; color: #fff; border-color: #2563eb; font-weight: 600; }
+    .pill-btn.pvi-active { background-color: #7c3aed; color: #fff; border-color: #7c3aed; font-weight: 600; }
+    .pill-btn.tho-active { background-color: #d97706; color: #fff; border-color: #d97706; font-weight: 600; }
+    .pill-btn.vsml-active { background-color: #0284c7; color: #fff; border-color: #0284c7; font-weight: 600; }
+    .pill-btn.mnn-active { background-color: #0d9488; color: #fff; border-color: #0d9488; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen p-3 md:p-6 font-sans text-slate-700">
+
+  <div class="max-w-6xl mx-auto space-y-4">
+    <!-- THANH TIÊU ĐỀ -->
+    <div class="rounded-2xl shadow-lg bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 text-white px-4 py-3.5 flex flex-nowrap justify-between items-center gap-3 no-print">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 flex-none rounded-xl bg-white text-blue-700 flex items-center justify-center font-extrabold text-sm shadow">ĐMX</div>
+        <div class="min-w-0">
+          <h1 class="text-base font-extrabold text-white tracking-wide">POS</h1>
+          <p id="syncBadge" class="truncate text-[11px] text-emerald-100 font-medium">✓ Đã nạp đầy đủ 16 nhóm hàng từ File BH & Bảng giá Thay lõi T12</p>
+        </div>
+      </div>
+      <div class="flex items-center flex-none">
+                        <button onclick="openSettings()" aria-label="Cài đặt" title="Cài đặt" class="w-10 h-10 flex items-center justify-center bg-white/15 hover:bg-white/25 border border-white/30 text-white text-lg rounded-xl">⚙️</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- CỘT TRÁI: NHẬP THÔNG TIN SẢN PHẨM & DỊCH VỤ -->
+      <div class="lg:col-span-7 space-y-4 no-print">
+        <div class="bg-white card-x border border-slate-100 p-5">
+          <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
+            <h2 class="text-xs font-bold tracking-wider text-slate-500 uppercase"><span class="step-badge">1</span>THÔNG TIN SẢN PHẨM & NHÓM HÀNG (16 NHÓM)</h2>
+            <button onclick="resetCurrentForm()" class="text-xs text-blue-600 hover:underline">Làm mới ô nhập</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nhóm hàng:</label>
+              <select id="nhomHang" onchange="recalcCurrent()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:border-blue-500">
+                <optgroup label="Nhóm ICT (Viễn thông & Tin học)">
+                  <option value="iPhone">iPhone</option>
+                  <option value="Điện thoại Android">Điện thoại Android</option>
+                  <option value="Laptop">Laptop (trừ hãng Apple)</option>
+                  <option value="MacBook">MacBook</option>
+                  <option value="Tablet">Tablet (trừ hãng Apple)</option>
+                  <option value="iPad">iPad</option>
+                  <option value="AppleWatch">Apple Watch</option>
+                </optgroup>
+                <optgroup label="Nhóm CE & Điện lạnh">
+                  <option value="Tivi">Tivi</option>
+                  <option value="Máy lạnh">Máy lạnh (ML)</option>
+                  <option value="Máy giặt/Máy sấy/MRC">Máy giặt / Máy sấy / Máy rửa chén</option>
+                  <option value="Tủ lạnh/Tủ đông/Tủ mát">Tủ lạnh / Tủ đông / Tủ mát</option>
+                  <option value="Máy nước nóng">Máy nước nóng (MNN)</option>
+                </optgroup>
+                <optgroup label="Nhóm Máy Lọc Nước & Gia Dụng">
+                  <option value="Máy lọc nước">Máy lọc nước (MLN)</option>
+                  <option value="Máy lọc tổng đầu nguồn">Máy lọc tổng đầu nguồn (Lọc ĐN)</option>
+                  <option value="Máy nước nóng lạnh">Máy nước nóng lạnh (Cây nóng lạnh)</option>
+                  <option value="Gia dụng">Gia dụng</option>
+                  <option value="Quạt điều hòa">Quạt điều hòa (QĐH)</option>
+                </optgroup>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tên sản phẩm (gõ hoặc chọn gợi ý):</label>
+              <input type="text" id="tenSP" list="spSuggestions" oninput="onProductInput()" placeholder="VD: iPhone 18 Pro Max, Karofi..."
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+              <datalist id="spSuggestions"></datalist>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Giá niêm yết (đ):</label>
+              <input type="text" id="giaNiemYet" value="0" oninput="fmtInput(this); recalcCurrent()"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Giá bán sau KM / Giá SPC (đ):</label>
+              <input type="text" id="giaBanKM" value="0" oninput="fmtInput(this); recalcCurrent()"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold text-blue-700 focus:outline-none focus:border-blue-500">
+            </div>
+          </div>
+
+          <!-- HÀNG NÚT BẤM TÙY CHỌN -->
+          <div class="mt-4 pt-3.5 border-t border-slate-100">
+            <p class="text-[11px] font-semibold text-slate-400 uppercase mb-2">Chọn gói bảo hiểm & dịch vụ thay lõi:</p>
+            <div id="insPriceNote" class="text-[11px] text-slate-500 mb-2"></div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-code="BH11" onclick="togglePkg(this,'tho-active')" class="pill-btn border border-amber-300 text-amber-800 bg-amber-50/50 px-3 py-1.5 rounded-lg text-xs">BH 1-1 Thợ ĐMX</button>
+              <button type="button" data-code="BHMR" onclick="togglePkg(this,'tho-active')" class="pill-btn border border-amber-300 text-amber-800 bg-amber-50/50 px-3 py-1.5 rounded-lg text-xs">BHMR Thợ ĐMX</button>
+              <button type="button" data-code="BHRV" onclick="togglePkg(this,'tho-active')" class="pill-btn border border-amber-300 text-amber-800 bg-amber-50/50 px-3 py-1.5 rounded-lg text-xs">BH Rơi Vỡ Thợ</button>
+              <button type="button" id="btnBhkv" onclick="toggleBhkv()" class="hidden pill-btn border border-slate-300 text-slate-600 px-3 py-1.5 rounded-lg text-xs" title="Chỉ có khi bật GÓP">🏦 BHKV (khoản vay)</button>
+              <button type="button" data-code="BVMH" onclick="togglePkg(this,'active')" class="pill-btn border border-slate-300 text-slate-600 px-3 py-1.5 rounded-lg text-xs">📱 BV Màn hình</button>
+              <button type="button" data-code="PVI11" onclick="togglePkg(this,'pvi-active')" class="pill-btn border border-purple-300 text-purple-700 bg-purple-50/50 px-3 py-1.5 rounded-lg text-xs">PVI BH 1-1</button>
+              <button type="button" data-code="PVIMR" onclick="togglePkg(this,'pvi-active')" class="pill-btn border border-purple-300 text-purple-700 bg-purple-50/50 px-3 py-1.5 rounded-lg text-xs">PVI BH MR</button>
+              <button type="button" data-code="THAYLOI" onclick="togglePkg(this,'mnn-active')" class="pill-btn border border-teal-300 text-teal-800 bg-teal-50/60 px-3 py-1.5 rounded-lg text-xs font-semibold">💧 DỊCH VỤ THAY LÕI</button>
+              <button type="button" data-code="VSML" onclick="togglePkg(this,'vsml-active')" class="pill-btn border border-sky-300 text-sky-800 bg-sky-50/60 px-3 py-1.5 rounded-lg text-xs font-semibold">❄️ VSML</button>
+            </div>
+          </div>
+
+          <!-- BẢNG TRA CỨU TỰ ĐỘNG BH THỢ ĐMX -->
+          <div id="thoBox" class="hidden mt-3.5 p-3 bg-amber-50/70 border border-amber-200 rounded-lg space-y-2">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <span class="text-xs font-bold text-amber-900">Biểu phí Bảo hiểm Thợ ĐMX (Tự động tra theo Khung giá SPC):</span>
+              <div id="specialIphoneWrap" class="hidden text-[11px]">
+                <select id="iphoneModelType" onchange="recalcCurrent()" class="border border-amber-300 rounded px-2 py-0.5 bg-white font-semibold text-amber-900">
+                  <option value="NORMAL">iPhone thường (1tr - 70tr)</option>
+                  <option value="IP18PM">iPhone 18 Pro / Pro Max</option>
+                  <option value="IPDUO">iPhone Duo</option>
+                </select>
+              </div>
+            </div>
+            <div id="thoRows" class="space-y-1.5"></div>
+          </div>
+
+          <!-- BẢO HIỂM MÀN HÌNH (theo sheet NCC PVI) -->
+          <div id="bvmhBox" class="hidden mt-3.5 p-3 bg-blue-50/60 border border-blue-100 rounded-lg space-y-2">
+            <div class="text-xs font-bold text-blue-800">Bảo hiểm màn hình (SmartPhone, máy tính bảng, laptop):</div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="text-[11px] text-slate-500">Số tiền bảo hiểm
+                <select id="bvmhAmt" onchange="recalcCurrent()" class="mt-0.5 w-full text-xs border border-blue-200 rounded px-2 py-1.5 bg-white">
+                  <option value="5000000">5.000.000 đ</option><option value="6000000">6.000.000 đ</option><option value="12000000">12.000.000 đ</option>
+                </select></label>
+              <label class="text-[11px] text-slate-500">Thời hạn
+                <select id="bvmhTerm" onchange="recalcCurrent()" class="mt-0.5 w-full text-xs border border-blue-200 rounded px-2 py-1.5 bg-white">
+                  <option value="6">6 tháng</option><option value="12">12 tháng</option>
+                </select></label>
+            </div>
+            <div class="flex justify-between text-xs bg-white px-2.5 py-1.5 rounded border border-blue-100"><span class="font-medium">Phí BV màn hình:</span><b id="bvmhFee">0 đ</b></div>
+          </div>
+
+          <!-- CHI TIẾT NGUỒN PVI -->
+          <div id="pvi11Box" class="hidden mt-3.5 p-3 bg-purple-50/60 border border-purple-100 rounded-lg space-y-2">
+            <label class="block text-xs font-bold text-purple-800">PVI BH 1-1 (1 đổi 1) - nguồn sheet NCC PVI:</label>
+            <select id="pvi11Select" onchange="recalcCurrent()" class="w-full border border-purple-200 rounded px-2 py-1.5 text-xs bg-white"></select>
+          </div>
+          <div id="pviMrBox" class="hidden mt-3.5 p-3 bg-purple-50/60 border border-purple-100 rounded-lg space-y-2">
+            <label class="block text-xs font-bold text-purple-800">PVI BH MR (mở rộng, rơi vỡ) - nguồn sheet NCC PVI:</label>
+            <select id="pviMrSelect" onchange="recalcCurrent()" class="w-full border border-purple-200 rounded px-2 py-1.5 text-xs bg-white"></select>
+          </div>
+
+          <div id="thayLoiBox" class="hidden mt-3.5 p-3 bg-teal-50/60 border border-teal-200 rounded-lg space-y-2 text-xs">
+            <div class="flex flex-wrap justify-between gap-2"><span class="font-bold text-teal-900">💧 TÍNH GIÁ DỊCH VỤ THAY LÕI THEO HÃNG & SỐ NĂM</span><span class="text-teal-700">Nguồn: DV Thay lõi Tháng 12</span></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <label>1. Chọn Hãng máy:<select id="loiHangSelect" onchange="onLoiHangChange(); recalcCurrent()" class="w-full border rounded px-2 py-1.5 bg-white"></select></label>
+              <label>2. Tên sản phẩm / Gói lõi:<select id="loiTenSpSelect" onchange="onLoiCalcChange(); recalcCurrent()" class="w-full border rounded px-2 py-1.5 bg-white"></select></label>
+              <label>3. Chọn Số năm gói:<select id="loiNamSelect" onchange="onLoiCalcChange(); recalcCurrent()" class="w-full border rounded px-2 py-1.5 bg-white">
+                <option value="1">Năm 1 (Giảm 10%)</option><option value="2">Năm 2 (Giảm 15%)</option><option value="3">Năm 3 (Giảm 20%)</option><option value="4">Năm 4 (Giảm 25%)</option></select></label>
+            </div>
+            <div class="bg-white rounded border border-teal-200 p-2 flex flex-wrap justify-between items-center gap-2">
+              <div><div>Số lượng lõi thay thế: <b id="loiQtyDisplay">0 lõi</b></div><div>Giá bán gốc (chưa giảm): <span id="loiOrigPriceDisplay">0 đ</span></div></div>
+              <div class="text-right"><div id="loiDiscountBadge" class="text-teal-700"></div><div id="loiFinalPriceDisplay" class="font-bold text-teal-800 text-sm">0 đ</div></div>
+              <button type="button" onclick="addLoiPackageToList()" class="bg-teal-600 text-white font-semibold rounded px-3 py-1.5">+ Chọn gói này</button>
+            </div>
+            <div id="selectedLoiList" class="space-y-1.5"></div>
+          </div>
+
+          <div id="vsmlBox" class="hidden mt-3.5 p-3 bg-sky-50/60 border border-sky-200 rounded-lg space-y-2 text-xs">
+            <div class="flex flex-wrap justify-between gap-2"><span class="font-bold text-sky-900">❄️ VSML - VỆ SINH MÁY LẠNH THEO GÓI</span><span class="text-sky-700">Biểu phí cố định</span></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="vsmlSelect" onchange="recalcCurrent()" class="border border-sky-300 rounded px-2 py-1.5 bg-white"></select>
+              <b id="vsmlFee" class="text-sky-800 text-sm">0 đ</b>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t flex flex-wrap justify-between items-center gap-2">
+            <span class="text-sm">Tạm tính mục này: <b id="currentItemTotal" class="text-blue-700">0 đ</b></span>
+            <button type="button" onclick="addToCart()" class="bg-blue-600 text-white text-xs font-semibold rounded-lg px-4 py-2">Lưu đơn tạm</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 text-xs space-y-3">
+          <button type="button" id="ssToggle" onclick="toggleSS()" class="w-full flex justify-between items-center font-bold tracking-wider text-slate-500 uppercase"><span>🔍 2. SO SÁNH GIÁ ĐỐI THỦ</span><span id="ssArrow" class="text-slate-400">▾ Mở</span></button>
+          <div id="ssPanel" class="hidden space-y-3">
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="ssQuery" placeholder="Nhập tên sản phẩm (để trống sẽ lấy tên ở mục 1)" onkeydown="if(event.key==='Enter') soSanhGia()" class="flex-1 min-w-0 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+            <select id="ssNguon" onchange="ssNguonTay = true" class="flex-1 min-w-0 border border-slate-300 rounded-lg px-2 py-2 bg-white"><option value="dmx,dmcl">ĐMX + Chợ Lớn</option><option value="dmx,fpt,vt">ĐMX + Viettel + FPT</option></select>
+            <button type="button" id="btnSoSanh" onclick="soSanhGia()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg px-4 py-2">🔍 Tìm giá</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2"><label class="text-slate-500">Sắp xếp:</label><select id="ssSort" onchange="veKetQuaSS()" class="border border-slate-300 rounded-lg px-2 py-1 bg-white"><option value="khop">Khớp nhất, rồi giá thấp</option><option value="gia">Giá thấp → cao (chỉ món khớp)</option></select><label class="flex items-center gap-1 text-slate-500"><input type="checkbox" id="ssAll" onchange="veKetQuaSS()"> Hiện cả món ít khớp</label></div>
+          <div id="ssBest" class="space-y-2"></div>
+          <div id="ssStatus" class="text-slate-400">Chọn cặp đối thủ rồi bấm Tìm giá. Giá lấy trực tiếp lúc bấm; kiểm tra đúng model trước khi báo giá.</div>
+          <div id="ssResults" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 no-print text-xs space-y-2">
+          <div class="flex items-center gap-2"><button type="button" id="btnGopToggle" onclick="toggleGop()" class="pill-btn border border-slate-300 rounded-lg px-3 py-1.5">GÓP (Tắt)</button><span class="text-slate-400">Bật để tính trả góp trên tổng đơn hàng</span></div>
+          <div id="gopConfigPanel" class="hidden grid grid-cols-2 gap-2">
+            <label>Nhà tài chính:<select id="ntcSelect" onchange="onNtcChange()" class="w-full border rounded px-2 py-1.5 bg-white"><option value="Home Credit">Home Credit</option><option value="FE Credit">FE Credit</option><option value="Mcredit">Mcredit</option><option value="Shinhan/Mirae">Shinhan Finance / Mirae Asset</option><option value="MWG Paylater/Kredivo">MWG Paylater / Kredivo</option></select></label>
+            <label>Kỳ hạn góp (tháng):<select id="kyHanSelect" onchange="renderSummary()" class="w-full border rounded px-2 py-1.5 bg-white"><option value="4">4 tháng</option><option value="5">5 tháng</option><option value="6" selected>6 tháng</option><option value="7">7 tháng</option><option value="8">8 tháng</option><option value="9">9 tháng</option><option value="10">10 tháng</option><option value="12">12 tháng</option><option value="15">15 tháng</option><option value="18">18 tháng</option></select></label>
+            <div class="col-span-2">
+              <div class="flex items-center gap-2 mb-1"><span>Trả trước:</span><div class="flex border rounded overflow-hidden"><button type="button" id="modePctBtn" onclick="setPrepayMode('PCT')" class="px-2 py-0.5 bg-blue-600 text-white font-semibold">%</button><button type="button" id="modeAmtBtn" onclick="setPrepayMode('AMT')" class="px-2 py-0.5 bg-white text-slate-600">Tiền</button></div></div>
+              <select id="traTruocPct" onchange="renderSummary()" class="w-full border rounded px-2 py-1.5 bg-white"><option value="0">0% (Trả trước 0đ)</option><option value="10">10%</option><option value="20">20%</option><option value="30" selected>30%</option><option value="40">40%</option><option value="50">50%</option></select>
+              <input type="text" id="traTruocAmt" value="0" oninput="fmtInput(this); renderSummary()" class="hidden w-full border rounded px-2 py-1.5">
+            </div>
+            <label>Lãi suất (%/th):<input type="number" step="0.01" id="laiSuatPct" placeholder="Nhập lãi suất" oninput="renderSummary()" class="w-full border rounded px-2 py-1.5"></label>
+            <label>Phí thu hộ/th:<input type="text" id="phiThuHo" placeholder="Nhập phí" oninput="fmtInput(this); renderSummary()" class="w-full border rounded px-2 py-1.5"></label>
+          </div>
+        </div>
+
+        <div class="print-card bg-white rounded-xl shadow-sm border border-slate-200 p-4 text-xs space-y-2">
+          <div class="flex justify-between items-center gap-2"><h2 class="font-bold uppercase text-slate-500">THÔNG TIN TƯ VẤN</h2>
+            <div class="flex gap-2 no-print"><button onclick="clearCart()" class="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-600 text-xs font-semibold hover:bg-red-100">🗑 Xóa hết</button></div></div>
+          <div id="cartContainer" class="space-y-2"></div>
+          <div class="no-print border-t pt-2 space-y-2"><div class="font-semibold text-slate-600" style="font-size:14.4px;line-height:1.3">Giảm combo (tính trên giá sau KM của máy):</div><select id="comboSelect" onchange="setCombo(Number(this.value))" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold text-slate-800 bg-white focus:outline-none focus:border-blue-500" style="font-size:14.4px"><option value="0">0%</option><option value="2">2%</option><option value="3">3%</option><option value="5">5%</option><option value="8">8%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option></select></div>
+          <div class="flex justify-between gap-2 border-t pt-2"><span>Tổng tiền máy & DV thay lõi (sau giảm):</span><b id="sumBase">0 đ</b></div>
+          <div id="comboRow" class="hidden flex justify-between gap-2 text-red-600"><span id="lblCombo"></span><b id="sumCombo">0 đ</b></div>
+          <div class="flex justify-between gap-2"><span>Tổng gói Bảo hiểm (Thợ / PVI / %):</span><b id="sumIns">0 đ</b></div>
+          <div id="gopSummaryRows" class="hidden bg-blue-50 rounded p-2 space-y-1">
+            <div class="flex justify-between"><span id="lblNtcSummary"></span><span id="lblPrepayPct"></span></div>
+            <div id="bhkvRow" class="hidden flex justify-between gap-2 text-blue-800"><span id="lblBhkv"></span><b id="sumBhkv">0 đ</b></div>
+            <div class="flex justify-between"><span>Trả trước (+ BH/DV tiền mặt):</span><b id="sumPrepay">0 đ</b></div>
+            <div class="flex justify-between"><span>Góp mỗi tháng:</span><b id="sumMonthly">0 đ / tháng</b></div>
+          </div>
+          <div class="flex justify-between"><span>Tổng đơn (Tiền mặt):</span><b id="sumCashTotal">0 đ</b></div>
+          <div class="rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-3 flex justify-between items-center shadow-md"><span class="text-sm font-semibold opacity-90">Tổng phải trả</span><b id="sumGrandTotal" class="text-2xl">0 đ</b></div>
+          <div class="flex justify-between"><span>Chênh lệch so với trả tiền mặt:</span><b id="sumDiff">0 đ</b></div>
+          <p class="text-slate-400">• Nếu phí Bảo hiểm là 0 đ, tức là khung giá/nhóm hàng này chưa áp dụng.<br>• Giá dịch vụ Thay lõi đã tự động áp dụng mức giảm theo số năm (10% - 25%).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="missingModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl p-5 max-w-md w-full max-h-full overflow-auto text-xs space-y-2">
+      <div class="flex justify-between"><b>📋 KẾT QUẢ DÒ TÌM & BỔ SUNG NHÓM HÀNG TỪ FILE BH</b><button onclick="document.getElementById('missingModal').classList.add('hidden')">✕</button></div>
+      <p>Đã quét toàn bộ các bảng biểu phí trong File BH (loại trừ dữ liệu sheet LichSuTuVan) và bổ sung đầy đủ 16 nhóm hàng chi tiết:</p>
+      <p><b>✓ Nhóm CE / Điện lạnh / MLN:</b><br>• Tivi<br>• Máy lạnh (ML)<br>• Máy giặt / Máy sấy / Máy rửa chén<br>• Tủ lạnh / Tủ đông / Tủ mát<br>• Máy lọc nước (MLN)<br>• Máy lọc tổng đầu nguồn (Lọc ĐN)<br>• Máy nước nóng lạnh (Cây nóng lạnh)<br>• Máy nước nóng (MNN)<br>• Gia dụng</p>
+      <p><b>✓ Nhóm ICT:</b><br>• iPhone (kèm giá riêng IP18 Pro/Max, IP Duo)<br>• Điện thoại Android<br>• Laptop (trừ hãng Apple)<br>• MacBook<br>• Tablet (trừ hãng Apple)<br>• iPad<br>• Apple Watch</p>
+      <button onclick="document.getElementById('missingModal').classList.add('hidden')" class="bg-blue-600 text-white rounded px-3 py-1.5">Đã hiểu</button>
+    </div>
+  </div>
+
+  <div id="firstRun" class="hidden fixed inset-0 z-40 bg-white flex items-center justify-center p-6 text-center">
+    <div class="max-w-xs space-y-3">
+      <div class="text-4xl">⚙️</div>
+      <div class="font-bold text-base text-slate-800">Thiết lập lần đầu</div>
+      <p class="text-slate-500 text-sm">Vui lòng vào Cài đặt, nhập mật khẩu và bấm Lưu để bắt đầu sử dụng các tính năng.</p>
+      <button onclick="openSettings()" class="bg-blue-600 text-white rounded-lg px-4 py-2.5 font-semibold w-full">Mở Cài đặt</button>
+    </div>
+  </div>
+  <div id="settingsModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl p-5 max-w-md w-full max-h-full overflow-auto text-xs space-y-3">
+      <div class="flex justify-between"><b>⚙️ CÀI ĐẶT KẾT NỐI GOOGLE SHEETS</b><button onclick="document.getElementById('settingsModal').classList.add('hidden')">✕</button></div>
+      <div id="pwdGate" class="space-y-2"><label>Nhập mật khẩu quản trị:<input type="password" id="pwdInput" class="w-full border rounded px-2 py-1.5"></label><button onclick="unlockSettings()" class="bg-slate-800 text-white rounded px-3 py-1.5">Mở khóa</button></div>
+      <div id="settingsBody" class="hidden space-y-2"><div class="flex flex-wrap gap-2"><button type="button" onclick="document.getElementById('settingsModal').classList.add('hidden'); openMissingGroupsModal()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold px-3 py-1.5 rounded-lg">📋 Đối chiếu Nhóm hàng</button><button type="button" onclick="document.getElementById('settingsModal').classList.add('hidden'); syncFromGoogleSheet()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3 py-1.5 rounded-lg">↻ Đồng bộ</button></div><label class="block">Link Web App URL (Google Apps Script):<input type="text" id="cfgApiUrl" class="w-full border rounded px-2 py-1.5"></label><label class="block">Đổi mật khẩu mới:<input type="text" id="cfgNewPwd" class="w-full border rounded px-2 py-1.5"></label><div class="border-t pt-2 space-y-2"><b>Tỷ lệ giảm giá bảo hiểm (%)</b><div class="grid grid-cols-2 gap-2"><label>BH 1-1 Thợ ĐMX<input type="number" min="0" max="100" step="0.5" id="giam_BH11" class="w-full border rounded px-2 py-1.5"></label><label>BHMR Thợ ĐMX<input type="number" min="0" max="100" step="0.5" id="giam_BHMR" class="w-full border rounded px-2 py-1.5"></label><label>BH Rơi vỡ Thợ<input type="number" min="0" max="100" step="0.5" id="giam_BHRV" class="w-full border rounded px-2 py-1.5"></label><label>BHKV<input type="number" min="0" max="100" step="0.5" id="giam_BHKV" class="w-full border rounded px-2 py-1.5"></label><label>BV MH<input type="number" min="0" max="100" step="0.5" id="giam_BVMH" class="w-full border rounded px-2 py-1.5"></label><label>PVI BH 1-1<input type="number" min="0" max="100" step="0.5" id="giam_PVI11" class="w-full border rounded px-2 py-1.5"></label><label>PVI BH MR<input type="number" min="0" max="100" step="0.5" id="giam_PVIMR" class="w-full border rounded px-2 py-1.5"></label></div><p class="text-slate-400">0 = không giảm. Áp dụng cho các mục tính từ lúc lưu; mục đã thêm vào bảng cộng gộp giữ giá cũ.</p></div><button onclick="saveSettings()" class="bg-blue-600 text-white rounded px-3 py-1.5">Lưu cấu hình</button></div>
+    </div>
+  </div>
+
+
+  <div id="stickyBar" class="no-print">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-[11px] text-slate-500 leading-tight">Tổng phải trả</div>
+        <div id="stickyTotal" class="text-xl font-extrabold text-blue-700 leading-tight">0 đ</div>
+        <div id="stickySub" class="text-[11px] text-slate-500 truncate"></div>
+      </div>
+      <div class="flex gap-2 flex-none">
+        <button id="btnCapture" onclick="captureOrder()" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">📷 Chụp</button>
+        <button id="btnSaveOrder" onclick="saveOrderToSheet()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold shadow">Lưu đơn</button>
+      </div>
+    </div>
+  </div>
+<script>
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const DEFAULT_CFG = { apiUrl: "https://script.google.com/macros/s/AKfycbzt6id01OqIbtelX27YEPcOdAYNdN2lS7FcPEM0uDcNalHZ1xOtGWSMDOTTTvCKx0uq/exec", password: "1234" };
+let cfg = Object.assign({}, DEFAULT_CFG, JSON.parse(localStorage.getItem("tv_cfg_v2") || "{}"));
+if (!cfg.apiUrl) cfg.apiUrl = DEFAULT_CFG.apiUrl;
+const MA_BH = ['BH11', 'BHMR', 'BHRV', 'BHKV', 'BVMH', 'PVI11', 'PVIMR'];
+const getGiam = (c) => { const g = cfg.giam || {}; const v = (g[c] !== undefined) ? g[c] : ((c === 'PVI11' || c === 'PVIMR') ? g.PVI : 0); return Math.min(100, Math.max(0, Number(v) || 0)); };
+const apGiam = (c, fee) => Math.round(fee * (1 - getGiam(c) / 100));
+const nhanGiam = (c) => getGiam(c) ? ` (giảm ${getGiam(c)}%)` : "";
+// 1. DỮ LIỆU BIỂU PHÍ THỢ ĐMX CHUẨN TỪ FILE BH (ĐƠN VỊ VNĐ)
+const THO_RATES = {
+"Tivi": {
+bh11: [[0,5e6,200000],[5e6,10e6,525000],[10e6,15e6,875000],[15e6,20e6,1225000],[20e6,25e6,1575000],[25e6,30e6,1925000],[30e6,40e6,2450000],[40e6,50e6,3150000],[50e6,100e6,5250000]],
+bhmr: {
+1: [[0,5e6,280000],[5e6,10e6,500000],[10e6,15e6,750000],[15e6,20e6,1050000],[20e6,25e6,1250000],[25e6,30e6,1550000],[30e6,40e6,2000000],[40e6,50e6,2500000],[50e6,100e6,4300000],[100e6,150e6,6630000],[150e6,200e6,9280000],[200e6,250e6,11930000],[250e6,300e6,15330000]],
+2: [[0,5e6,530000],[5e6,10e6,950000],[10e6,15e6,1450000],[15e6,20e6,2000000],[20e6,25e6,2380000],[25e6,30e6,2950000],[30e6,40e6,3800000],[40e6,50e6,4750000],[50e6,100e6,8150000],[100e6,150e6,12500000],[150e6,200e6,17500000],[200e6,250e6,22500000],[250e6,300e6,28930000]],
+3: [[0,5e6,745000],[5e6,10e6,1330000],[10e6,15e6,2025000],[15e6,20e6,2805000],[20e6,25e6,3345000],[25e6,30e6,4145000],[30e6,40e6,5335000],[40e6,50e6,6670000],[50e6,100e6,11430000],[100e6,150e6,17490000],[150e6,200e6,24480000],[200e6,250e6,31580000],[250e6,300e6,40740000]]
+}
+},
+"Máy lạnh": {
+bh11: [[0,5e6,200000],[5e6,10e6,250000],[10e6,100e6,350000]],
+bhmr: {
+1: [[0,5e6,240000],[5e6,10e6,420000],[10e6,15e6,640000],[15e6,20e6,920000],[20e6,25e6,1150000],[25e6,30e6,1300000],[30e6,40e6,1650000],[40e6,50e6,2100000],[50e6,100e6,3200000]],
+2: [[0,5e6,460000],[5e6,10e6,800000],[10e6,15e6,1250000],[15e6,20e6,1750000],[20e6,25e6,2300000],[25e6,30e6,2500000],[30e6,40e6,3150000],[40e6,50e6,4000000],[50e6,100e6,6100000]],
+3: [[0,5e6,640000],[5e6,10e6,1125000],[10e6,15e6,1755000],[15e6,20e6,2455000],[20e6,25e6,3225000],[25e6,30e6,3520000],[30e6,40e6,4415000],[40e6,50e6,5620000],[50e6,100e6,8560000]]
+}
+},
+"Máy nước nóng": {
+bh11: [[0,2e6,90000],[2e6,4e6,135000],[4e6,5e6,205000],[5e6,10e6,340000],[10e6,15e6,565000],[15e6,20e6,790000],[20e6,25e6,1015000],[25e6,30e6,1240000],[30e6,40e6,1575000],[40e6,50e6,2025000],[50e6,100e6,3375000]],
+bhmr: {
+1: [[0,5e6,240000],[5e6,10e6,420000],[10e6,15e6,640000],[15e6,20e6,920000],[20e6,25e6,1150000],[25e6,30e6,1300000],[30e6,40e6,1650000],[40e6,50e6,2100000],[50e6,100e6,3200000]],
+2: [[0,5e6,460000],[5e6,10e6,800000],[10e6,15e6,1250000],[15e6,20e6,1750000],[20e6,25e6,2300000],[25e6,30e6,2500000],[30e6,40e6,3150000],[40e6,50e6,4000000],[50e6,100e6,6100000]],
+3: [[0,5e6,640000],[5e6,10e6,1125000],[10e6,15e6,1755000],[15e6,20e6,2455000],[20e6,25e6,3225000],[25e6,30e6,3520000],[30e6,40e6,4415000],[40e6,50e6,5620000],[50e6,100e6,8560000]]
+}
+},
+"Máy giặt/Máy sấy/MRC": {
+bh11: [[0,5e6,400000],[5e6,10e6,400000],[10e6,15e6,700000],[15e6,20e6,700000],[20e6,100e6,1350000]],
+bhmr: {
+1: [[0,5e6,270000],[5e6,10e6,440000],[10e6,15e6,660000],[15e6,20e6,950000],[20e6,25e6,1200000],[25e6,30e6,1450000],[30e6,40e6,1750000],[40e6,50e6,2200000],[50e6,100e6,3300000]],
+2: [[0,5e6,510000],[5e6,10e6,850000],[10e6,15e6,1250000],[15e6,20e6,1800000],[20e6,25e6,2300000],[25e6,30e6,2750000],[30e6,40e6,3350000],[40e6,50e6,4200000],[50e6,100e6,6300000]],
+3: [[0,5e6,715000],[5e6,10e6,1200000],[10e6,15e6,1755000],[15e6,20e6,2535000],[20e6,25e6,3225000],[25e6,30e6,3865000],[30e6,40e6,4700000],[40e6,50e6,5890000],[50e6,100e6,8830000]]
+}
+},
+"Tủ lạnh/Tủ đông/Tủ mát": {
+bh11: [[0,5e6,400000],[5e6,10e6,400000],[10e6,15e6,700000],[15e6,20e6,700000],[20e6,100e6,1350000]],
+bhmr: {
+1: [[0,5e6,220000],[5e6,10e6,390000],[10e6,15e6,600000],[15e6,20e6,880000],[20e6,25e6,1100000],[25e6,30e6,1200000],[30e6,40e6,1550000],[40e6,50e6,2000000],[50e6,100e6,3100000],[100e6,150e6,4250000]],
+2: [[0,5e6,420000],[5e6,10e6,740000],[10e6,15e6,1150000],[15e6,20e6,1680000],[20e6,25e6,2100000],[25e6,30e6,2300000],[30e6,40e6,2950000],[40e6,50e6,3800000],[50e6,100e6,5900000],[100e6,150e6,8080000]],
+3: [[0,5e6,595000],[5e6,10e6,1040000],[10e6,15e6,1610000],[15e6,20e6,2360000],[20e6,25e6,2945000],[25e6,30e6,3225000],[30e6,40e6,4145000],[40e6,50e6,5335000],[50e6,100e6,8280000],[100e6,150e6,11180000]]
+}
+},
+"Máy lọc nước": {
+bh11: [[0,5e6,280000],[5e6,10e6,350000],[10e6,15e6,580000],[15e6,20e6,740000],[20e6,25e6,1010000],[25e6,30e6,1260000],[30e6,40e6,1610000],[40e6,50e6,2050000],[50e6,100e6,3410000],[100e6,150e6,5660000],[150e6,200e6,7920000],[200e6,250e6,10200000],[250e6,300e6,12460000]],
+bhmr: {
+1: [[0,5e6,250000],[5e6,10e6,375000],[10e6,15e6,625000],[15e6,20e6,875000],[20e6,25e6,1125000],[25e6,30e6,1375000],[30e6,40e6,1750000]],
+2: [[0,5e6,475000],[5e6,10e6,712500],[10e6,15e6,1187500],[15e6,20e6,1662500],[20e6,25e6,2137500],[25e6,30e6,2612500],[30e6,40e6,3325000]],
+3: [[0,5e6,465000],[5e6,10e6,985000],[10e6,15e6,1645000],[15e6,20e6,2305000],[20e6,25e6,2955000],[25e6,30e6,3615000],[30e6,40e6,4600000]]
+}
+},
+"Máy lọc tổng đầu nguồn": {
+bh11: [[0,5e6,290000],[5e6,10e6,380000],[10e6,15e6,600000],[15e6,20e6,830000],[20e6,25e6,1060000],[25e6,30e6,1280000],[30e6,40e6,1630000],[40e6,50e6,2080000],[50e6,100e6,3430000],[100e6,150e6,5700000],[150e6,200e6,7960000],[200e6,250e6,10220000],[250e6,300e6,12480000]]
+},
+"Máy nước nóng lạnh": {
+bh11: [[0,5e6,280000],[5e6,10e6,380000],[10e6,15e6,710000],[15e6,20e6,910000],[20e6,25e6,1250000],[25e6,30e6,1550000],[30e6,40e6,1970000],[40e6,50e6,2520000],[50e6,100e6,4200000],[100e6,150e6,6980000],[150e6,200e6,9740000],[200e6,250e6,12530000],[250e6,300e6,15310000]]
+},
+"Điện thoại Android": {
+bh11: [[0,3e6,200000],[3e6,5e6,200000],[5e6,7e6,250000],[7e6,10e6,355000],[10e6,15e6,495000],[15e6,20e6,710000],[20e6,25e6,945000],[25e6,30e6,1155000],[30e6,40e6,1470000],[40e6,50e6,1840000],[50e6,80e6,2430000]],
+bhmr: { 1: [[0,3e6,90000],[3e6,5e6,300000],[5e6,7e6,550000],[7e6,10e6,550000],[10e6,15e6,750000],[15e6,20e6,1050000],[20e6,25e6,1250000],[25e6,30e6,1550000],[30e6,40e6,2000000],[40e6,50e6,2500000],[50e6,80e6,3565000]] },
+bhrv: {
+6: [[0,3e6,160000],[3e6,5e6,225000],[5e6,7e6,335000],[7e6,10e6,455000],[10e6,15e6,660000],[15e6,20e6,945000],[20e6,25e6,1120000],[25e6,30e6,1380000],[30e6,40e6,1970000],[40e6,50e6,2520000],[50e6,80e6,3425000]],
+12: [[0,3e6,260000],[3e6,5e6,380000],[5e6,7e6,555000],[7e6,10e6,760000],[10e6,15e6,1120000],[15e6,20e6,1640000],[20e6,25e6,1980000],[25e6,30e6,2365000],[30e6,40e6,3100000],[40e6,50e6,4620000],[50e6,80e6,4965000]]
+}
+},
+"iPhone": {
+bh11: [[0,70e6,700000]],
+bhmr: { 1: [[0,70e6,590000]] },
+bhrv: {
+6: [[0,3e6,150000],[3e6,5e6,200000],[5e6,7e6,310000],[7e6,10e6,430000],[10e6,15e6,640000],[15e6,20e6,1135000],[20e6,25e6,1150000],[25e6,30e6,1730000],[30e6,40e6,2085000],[40e6,50e6,2290000],[50e6,80e6,3310000],[80e6,110e6,4555000]],
+12: [[0,3e6,270000],[3e6,5e6,350000],[5e6,7e6,530000],[7e6,10e6,770000],[10e6,15e6,1140000],[15e6,20e6,1775000],[20e6,25e6,2185000],[25e6,30e6,2560000],[30e6,40e6,3775000],[40e6,50e6,4420000],[50e6,80e6,6315000],[80e6,110e6,8685000]]
+}
+},
+"Laptop": {
+bh11: [[0,3e6,180000],[3e6,5e6,300000],[5e6,7e6,420000],[7e6,10e6,600000],[10e6,15e6,900000],[15e6,20e6,1200000],[20e6,25e6,1500000],[25e6,30e6,1800000],[30e6,40e6,2400000],[40e6,50e6,3000000],[50e6,80e6,4800000]],
+bhmr: { 1: [[0,3e6,280000],[3e6,5e6,280000],[5e6,7e6,500000],[7e6,10e6,500000],[10e6,15e6,700000],[15e6,20e6,1050000],[20e6,25e6,1250000],[25e6,30e6,1550000],[30e6,40e6,1900000],[40e6,50e6,2400000],[50e6,80e6,3400000]] },
+bhrv: {
+6: [[0,3e6,180000],[3e6,5e6,295000],[5e6,7e6,415000],[7e6,10e6,595000],[10e6,15e6,890000],[15e6,20e6,1185000],[20e6,25e6,1340000],[25e6,30e6,2575000],[30e6,40e6,2725000],[40e6,50e6,2960000],[50e6,80e6,4735000]],
+12: [[0,3e6,295000],[3e6,5e6,495000],[5e6,7e6,690000],[7e6,10e6,990000],[10e6,15e6,1480000],[15e6,20e6,1950000],[20e6,25e6,2270000],[25e6,30e6,2930000],[30e6,40e6,3910000],[40e6,50e6,4885000],[50e6,80e6,7895000]]
+}
+},
+"MacBook": {
+bh11: [[15e6,50e6,630000],[50e6,80e6,1890000]],
+bhmr: { 1: [[15e6,30e6,990000],[30e6,50e6,1260000],[50e6,80e6,1800000]] },
+bhrv: {
+6: [[15e6,20e6,930000],[20e6,25e6,1305000],[25e6,30e6,1425000],[30e6,40e6,1845000],[40e6,50e6,2340000],[50e6,80e6,3530000]],
+12: [[15e6,20e6,1755000],[20e6,25e6,2170000],[25e6,30e6,2700000],[30e6,40e6,3555000],[40e6,50e6,4445000],[50e6,80e6,5970000]]
+}
+},
+"Tablet": {
+bh11: [[0,3e6,145000],[3e6,5e6,245000],[5e6,10e6,450000],[10e6,15e6,720000],[15e6,20e6,850000],[20e6,25e6,1165000],[25e6,30e6,1460000],[30e6,40e6,1700000],[40e6,50e6,2430000],[50e6,80e6,3890000]],
+bhmr: { 1: [[0,3e6,80000],[3e6,5e6,245000],[5e6,10e6,450000],[10e6,15e6,610000],[15e6,20e6,855000],[20e6,25e6,1015000],[25e6,30e6,1260000],[30e6,40e6,1620000],[40e6,50e6,2025000],[50e6,80e6,4320000]] },
+bhrv: {
+6: [[0,3e6,145000],[3e6,5e6,245000],[5e6,10e6,450000],[10e6,15e6,610000],[15e6,20e6,850000],[20e6,25e6,1015000],[25e6,30e6,1260000],[30e6,40e6,1620000],[40e6,50e6,2025000],[50e6,80e6,2025000]],
+12: [[0,3e6,240000],[3e6,5e6,295000],[5e6,10e6,620000],[10e6,15e6,915000],[15e6,20e6,1280000],[20e6,25e6,1640000],[25e6,30e6,2005000],[30e6,40e6,2555000],[40e6,50e6,3280000],[50e6,80e6,4740000]]
+}
+},
+"iPad": {
+bh11: [[5e6,10e6,360000],[10e6,80e6,400000]],
+bhmr: { 1: [[5e6,10e6,630000],[10e6,15e6,675000],[15e6,20e6,945000],[20e6,25e6,1125000],[25e6,30e6,1395000],[30e6,40e6,1800000],[40e6,50e6,2250000],[50e6,80e6,2750000]] },
+bhrv: {
+6: [[5e6,7e6,310000],[7e6,10e6,430000],[10e6,15e6,755000],[15e6,20e6,840000],[20e6,25e6,1070000],[25e6,30e6,1290000],[30e6,40e6,1670000],[40e6,50e6,2110000],[50e6,80e6,3180000]],
+12: [[5e6,7e6,560000],[7e6,10e6,780000],[10e6,15e6,1160000],[15e6,20e6,1540000],[20e6,25e6,2010000],[25e6,30e6,2430000],[30e6,40e6,3160000],[40e6,50e6,4010000],[50e6,80e6,6050000]]
+}
+},
+"AppleWatch": {
+bh11: [[3e6,25e6,270000]],
+bhmr: { 1: [[3e6,25e6,405000
+]] },
+bhrv: {
+6: [[3e6,5e6,220000],[5e6,7e6,360000],[7e6,10e6,430000],[10e6,15e6,595000],[15e6,20e6,840000],[20e6,25e6,1070000]],
+12: [[3e6,5e6,390000],[5e6,7e6,600000],[7e6,10e6,805000],[10e6,15e6,988000],[15e6,20e6,1580000],[20e6,25e6,2010000]]
+}
+},
+"Gia dụng": {}
+};
+// 2. DỮ LIỆU ĐẦY ĐỦ TỪ BẢNG "DỊCH VỤ THAY LÕI - THỢ ĐMX THÁNG 12" [Số lõi, Giá gốc, Giá sau giảm]
+const DV_THAY_LOI = [
+{ hang: "Toshiba", ten: "Toshiba gói 1", y1: [3, 428000, 385200], y2: [6, 841000, 714850], y3: [9, 1238000, 990400], y4: [12, 1760000, 1320000] },
+{ hang: "Toshiba", ten: "Toshiba", y1: [1, 306000, 275400], y2: [2, 582000, 494700], y3: [3, 825000, 660000], y4: [4, 1247000, 935250] },
+{ hang: "Sunhouse", ten: "Sunhouse lõi thường", y1: [4, 418000, 376200], y2: [8, 841000, 714850], y3: [14, 1400000, 1120000], y4: [18, 1973000, 1479750] },
+{ hang: "Sunhouse", ten: "Sunhouse lõi đúc", y1: [4, 550000, 495000], y2: [8, 1100000, 935000], y3: [14, 1688000, 1350400], y4: [18, 2360000, 1770000] },
+{ hang: "Sunhouse", ten: "Sunhouse Gói 1", y1: [3, 428000, 385200], y2: [6, 841000, 714850], y3: [9, 1238000, 990400], y4: [12, 1760000, 1320000] },
+{ hang: "Mutosi", ten: "Mutosi lõi thường", y1: [4, 400000, 360000], y2: [8, 841000, 714850], y3: [14, 1413000, 1130400], y4: [18, 1987000, 1490250] },
+{ hang: "Mutosi", ten: "Mutosi lõi đúc", y1: [4, 633000, 569700], y2: [8, 1176000, 999600], y3: [14, 1925000, 1540000], y4: [18, 2733000, 2049750] },
+{ hang: "Mutosi", ten: "Mutosi gói 5", y1: [4, 400000, 360000], y2: [8, 847000, 719950], y3: [14, 1475000, 1180000], y4: [18, 2067000, 1550250] },
+{ hang: "Mutosi", ten: "Mutosi gói 4", y1: [3, 400000, 360000], y2: [6, 841000, 714850], y3: [10, 1375000, 1100000], y4: [13, 1933000, 1449750] },
+{ hang: "Mutosi", ten: "Mutosi gói 3", y1: [2, 322000, 289800], y2: [4, 635000, 539750], y3: [6, 963000, 770400], y4: [8, 1360000, 1020000] },
+{ hang: "Mutosi", ten: "Mutosi gói 2", y1: [4, 544000, 489600], y2: [8, 1000000, 850000], y3: [14, 1788000, 1430400], y4: [18, 2480000, 1860000] },
+{ hang: "Mutosi", ten: "Mutosi gói 1", y1: [6, 844000, 759600], y2: [12, 1588000, 1349800], y3: [20, 2688000, 2150400], y4: [26, 3760000, 2820000] },
+{ hang: "Livotec", ten: "Livotec", y1: [3, 428000, 385200], y2: [6, 841000, 714850], y3: [9, 1188000, 950400], y4: [12, 1687000, 1265250] },
+{ hang: "Korihome", ten: "Korihome Gói 2", y1: [4, 667000, 600300], y2: [8, 1306000, 1110100], y3: [12, 2000000, 1600000], y4: [16, 2840000, 2130000] },
+{ hang: "Korihome", ten: "Korihome Gói 1", y1: [3, 511000, 459900], y2: [6, 1000000, 850000], y3: [9, 1525000, 1220000], y4: [12, 2160000, 1620000] },
+{ hang: "Karofi", ten: "Karofi Gói 1", y1: [3, 644000, 579600], y2: [6, 1259000, 1070150], y3: [9, 1925000, 1540000], y4: [12, 2733000, 2049750] },
+{ hang: "Karofi", ten: "KAROFI", y1: [3, 428000, 385200], y2: [6, 841000, 714850], y3: [9, 1225000, 980000], y4: [12, 1747000, 1310250] },
+{ hang: "Kangaroo", ten: "Kangaroo lõi thường", y1: [4, 433000, 389700], y2: [8, 841000, 714850], y3: [13, 1300000, 1040000], y4: [17, 1853000, 1389750] },
+{ hang: "Kangaroo", ten: "Kangaroo lõi đúc", y1: [4, 550000, 495000], y2: [8, 1100000, 935000], y3: [13, 1650000, 1320000], y4: [17, 2347000, 1760250] },
+{ hang: "Kangaroo", ten: "Kangaroo Gói 2", y1: [3, 293000, 263700], y2: [6, 621000, 527850], y3: [9, 990000, 792000], y4: [12, 1408000, 1056000] },
+{ hang: "Kangaroo", ten: "Kangaroo gói 1", y1: [6, 744000, 669600], y2: [12, 1424000, 1210400], y3: [19, 2225000, 1780000], y4: [25, 3160000, 2370000] },
+{ hang: "Hòa Phát", ten: "Hòa Phát lõi thường", y1: [4, 400000, 360000], y2: [8, 841000, 714850], y3: [14, 1300000, 1040000], y4: [18, 1827000, 1370250] },
+{ hang: "Hòa Phát", ten: "Hòa Phát lõi đúc", y1: [4, 550000, 495000], y2: [8, 1100000, 935000], y3: [14, 1650000, 1320000], y4: [18, 2347000, 1760250] },
+{ hang: "Hòa Phát", ten: "Hòa Phát Gói 2", y1: [4, 400000, 360000], y2: [8, 841000, 714850], y3: [14, 1338000, 1070400], y4: [18, 1880000, 1410000] },
+{ hang: "Hòa Phát", ten: "Hòa Phát gói 1", y1: [6, 656000, 590400], y2: [12, 1229000, 1044650], y3: [20, 2063000, 1650400], y4: [26, 2893000, 2169750] }
+];
+// 3. BIỂU PHÍ PVI TỪ SHEET "NCC PVI"
+const PVI_RATES = {"Laptop": {"PVI 1 đổi 1": [[0, 3000000, 180000], [3000000, 5000000, 300000], [5000000, 7000000, 420000], [7000000, 10000000, 600000], [10000000, 15000000, 900000], [15000000, 20000000, 1200000], [20000000, 25000000, 1500000], [25000000, 30000000, 1800000], [30000000, 40000000, 2400000], [40000000, 50000000, 3000000], [50000000, 80000000, 4800000]], "PVI Rơi vỡ 6 tháng": [[0, 3000000, 180000], [3000000, 5000000, 295000], [5000000, 7000000, 415000], [7000000, 10000000, 595000], [10000000, 15000000, 890000], [15000000, 20000000, 1185000], [20000000, 25000000, 1340000], [25000000, 30000000, 2575000], [30000000, 40000000, 2725000], [40000000, 50000000, 2960000], [50000000, 80000000, 4735000]], "PVI Rơi vỡ 12 tháng": [[0, 3000000, 295000], [3000000, 5000000, 495000], [5000000, 7000000, 690000], [7000000, 10000000, 990000], [10000000, 15000000, 1480000], [15000000, 20000000, 1950000], [20000000, 25000000, 2270000], [25000000, 30000000, 2930000], [30000000, 40000000, 3910000], [40000000, 50000000, 4885000], [50000000, 80000000, 7895000]]}, "Tablet": {"PVI 1 đổi 1": [[0, 3000000, 145000], [3000000, 5000000, 245000], [5000000, 10000000, 450000], [10000000, 15000000, 720000], [15000000, 20000000, 850000], [20000000, 25000000, 1165000], [25000000, 30000000, 1460000], [30000000, 40000000, 1700000], [40000000, 50000000, 2430000], [50000000, 80000000, 3890000]], "PVI BH mở rộng 1 năm": [[0, 3000000, 80000], [3000000, 5000000, 245000], [5000000, 10000000, 450000], [10000000, 15000000, 610000], [15000000, 20000000, 855000], [20000000, 25000000, 1015000], [25000000, 30000000, 1260000], [30000000, 40000000, 1620000], [40000000, 50000000, 2025000], [50000000, 80000000, 4320000]], "PVI Rơi vỡ 6 tháng": [[0, 3000000, 145000], [3000000, 5000000, 245000], [5000000, 10000000, 450000], [10000000, 15000000, 610000], [15000000, 20000000, 850000], [20000000, 25000000, 1015000], [25000000, 30000000, 1260000], [30000000, 40000000, 1620000], [40000000, 50000000, 2025000], [50000000, 80000000, 2025000]], "PVI Rơi vỡ 12 tháng": [[0, 3000000, 240000], [3000000, 5000000, 295000], [5000000, 10000000, 620000], [10000000, 15000000, 915000], [15000000, 20000000, 1280000], [20000000, 25000000, 1640000], [25000000, 30000000, 2005000], [30000000, 40000000, 2555000], [40000000, 50000000, 3280000], [50000000, 80000000, 4740000]]}, "MacBook": {"PVI 1 đổi 1": [[15000000, 50000000, 630000], [50000000, 80000000, 1890000]], "PVI BH mở rộng 1 năm": [[15000000, 30000000, 990000], [30000000, 50000000, 1260000], [50000000, 80000000, 1800000]], "PVI Rơi vỡ 6 tháng": [[15000000, 20000000, 930000], [20000000, 25000000, 1305000], [25000000, 30000000, 1425000], [30000000, 40000000, 1845000], [40000000, 50000000, 2340000], [50000000, 80000000, 3530000]], "PVI Rơi vỡ 12 tháng": [[15000000, 20000000, 1755000], [20000000, 25000000, 2170000], [25000000, 30000000, 2700000], [30000000, 40000000, 3555000], [40000000, 50000000, 4445000], [50000000, 80000000, 5970000]]}, "iPad": {"PVI 1 đổi 1": [[5000000, 10000000, 360000], [10000000, 80000000, 400000]], "PVI BH mở rộng 1 năm": [[5000000, 10000000, 630000], [10000000, 15000000, 675000], [15000000, 20000000, 945000], [20000000, 25000000, 1125000], [25000000, 30000000, 1395000], [30000000, 40000000, 1800000], [40000000, 50000000, 2250000], [50000000, 80000000, 2750000]], "PVI Rơi vỡ 6 tháng": [[5000000, 7000000, 310000], [7000000, 10000000, 430000], [10000000, 15000000, 755000], [15000000, 20000000, 840000], [20000000, 25000000, 1070000], [25000000, 30000000, 1290000], [30000000, 40000000, 1670000], [40000000, 50000000, 2110000], [50000000, 80000000, 3180000]], "PVI Rơi vỡ 12 tháng": [[5000000, 7000000, 560000], [7000000, 10000000, 780000], [10000000, 15000000, 1160000], [15000000, 20000000, 1540000], [20000000, 25000000, 2010000], [25000000, 30000000, 2430000], [30000000, 40000000, 3160000], [40000000, 50000000, 4010000], [50000000, 80000000, 6050000]]}, "Tivi": {"PVI 1 đổi 1": [[0, 5000000, 200000], [5000000, 10000000, 525000], [10000000, 15000000, 875000], [15000000, 20000000, 1225000], [20000000, 25000000, 1575000], [25000000, 30000000, 1925000], [30000000, 40000000, 2450000], [40000000, 50000000, 3150000], [50000000, 100000000, 5250000]], "PVI BH mở rộng 1 năm": [[0, 5000000, 500000], [5000000, 10000000, 720000], [10000000, 15000000, 970000], [15000000, 20000000, 1270000], [20000000, 25000000, 1470000], [25000000, 30000000, 1770000], [30000000, 40000000, 2220000], [40000000, 50000000, 2720000], [50000000, 100000000, 4520000], [100000000, 150000000, 6850000], [150000000, 200000000, 9500000], [200000000, 250000000, 12150000], [250000000, 300000000, 15550000]], "PVI BH mở rộng 2 năm": [[0, 5000000, 750000], [5000000, 10000000, 1170000], [10000000, 15000000, 1670000], [15000000, 20000000, 2220000], [20000000, 25000000, 2600000], [25000000, 30000000, 3170000], [30000000, 40000000, 4020000], [40000000, 50000000, 4970000], [50000000, 100000000, 8370000], [100000000, 150000000, 12720000], [150000000, 200000000, 17720000], [200000000, 250000000, 22720000], [250000000, 300000000, 29150000]]}, "Máy lạnh": {"PVI 1 đổi 1": [[0, 5000000, 200000], [5000000, 10000000, 250000], [10000000, 1000000000000, 350000]], "PVI BH mở rộng 1 năm": [[0, 5000000, 460000], [5000000, 10000000, 640000], [10000000, 15000000, 860000], [15000000, 20000000, 1140000], [20000000, 25000000, 1370000], [25000000, 30000000, 1520000], [30000000, 40000000, 1870000], [40000000, 50000000, 2320000], [50000000, 100000000, 3420000]], "PVI BH mở rộng 2 năm": [[0, 5000000, 680000], [5000000, 10000000, 1020000], [10000000, 15000000, 1470000], [15000000, 20000000, 1970000], [20000000, 25000000, 2520000], [25000000, 30000000, 2720000], [30000000, 40000000, 3370000], [40000000, 50000000, 4220000], [50000000, 100000000, 6320000]]}, "Máy nước nóng": {"PVI 1 đổi 1": [[0, 2000000, 90000], [2000000, 4000000, 135000], [4000000, 5000000, 205000], [5000000, 10000000, 340000], [10000000, 15000000, 565000], [15000000, 20000000, 790000], [20000000, 25000000, 1015000], [25000000, 30000000, 1240000], [30000000, 40000000, 1575000], [40000000, 50000000, 2025000], [50000000, 100000000, 3375000]], "PVI BH mở rộng 1 năm": [[0, 5000000, 460000], [5000000, 10000000, 640000], [10000000, 15000000, 860000], [15000000, 20000000, 1140000], [20000000, 25000000, 1370000], [25000000, 30000000, 1520000], [30000000, 40000000, 1870000], [40000000, 50000000, 2320000], [50000000, 100000000, 3420000]], "PVI BH mở rộng 2 năm": [[0, 5000000, 680000], [5000000, 10000000, 1020000], [10000000, 15000000, 1470000], [15000000, 20000000, 1970000], [20000000, 25000000, 2520000], [25000000, 30000000, 2720000], [30000000, 40000000, 3370000], [40000000, 50000000, 4220000], [50000000, 100000000, 6320000]]}, "Máy giặt/Máy sấy/MRC": {"PVI 1 đổi 1": [[0, 5000000, 400000], [5000000, 10000000, 400000], [10000000, 15000000, 700000], [15000000, 20000000, 700000], [20000000, 1000000000000, 1350000]], "PVI BH mở rộng 1 năm": [[0, 5000000, 490000], [5000000, 10000000, 660000], [10000000, 15000000, 880000], [15000000, 20000000, 1170000], [20000000, 25000000, 1420000], [25000000, 30000000, 1670000], [30000000, 40000000, 1970000], [40000000, 50000000, 2420000], [50000000, 100000000, 3520000]], "PVI BH mở rộng 2 năm": [[0, 5000000, 730000], [5000000, 10000000, 1070000], [10000000, 15000000, 1470000], [15000000, 20000000, 2020000], [20000000, 25000000, 2520000], [25000000, 30000000, 2970000], [30000000, 40000000, 3570000], [40000000, 50000000, 4420000], [50000000, 100000000, 6520000]]}, "Tủ lạnh/Tủ đông/Tủ mát": {"PVI 1 đổi 1": [[0, 5000000, 400000], [5000000, 10000000, 400000], [10000000, 15000000, 700000], [15000000, 20000000, 700000], [20000000, 1000000000000, 1350000]], "PVI BH mở rộng 1 năm": [[0, 5000000, 440000], [5000000, 10000000, 610000], [10000000, 15000000, 820000], [15000000, 20000000, 1100000], [20000000, 25000000, 1320000], [25000000, 30000000, 1420000], [30000000, 40000000, 1770000], [40000000, 50000000, 2220000], [50000000, 100000000, 3320000], [100000000, 150000000, 4470000]], "PVI BH mở rộng 2 năm": [[0, 5000000, 640000], [5000000, 10000000, 960000], [10000000, 15000000, 1370000], [15000000, 20000000, 1900000], [20000000, 25000000, 2320000], [25000000, 30000000, 2520000], [30000000, 40000000, 3170000], [40000000, 50000000, 4020000], [50000000, 100000000, 6120000], [100000000, 150000000, 8300000]]}, "Máy lọc nước": {"PVI 1 đổi 1": [[0, 5000000, 280000], [5000000, 10000000, 350000], [10000000, 15000000, 580000], [15000000, 20000000, 740000], [20000000, 25000000, 1010000], [25000000, 30000000, 1260000], [30000000, 40000000, 1610000]], "PVI BH mở rộng 1 năm": [[0, 5000000, 250000], [5000000, 10000000, 375000], [10000000, 15000000, 625000], [15000000, 20000000, 875000], [20000000, 25000000, 1125000], [25000000, 30000000, 1375000], [30000000, 40000000, 1750000]], "PVI BH mở rộng 2 năm": [[0, 5000000, 475000], [5000000, 10000000, 712500], [10000000, 15000000, 1187500], [15000000, 20000000, 1662500], [20000000, 25000000, 2137500], [25000000, 30000000, 2612500], [30000000, 40000000, 3325000]]}, "Máy lọc tổng đầu nguồn": {"PVI 1 đổi 1": [[10000000, 15000000, 600000], [30000000, 40000000, 1630000], [40000000, 50000000, 2080000], [50000000, 100000000, 3430000], [100000000, 150000000, 5700000], [150000000, 200000000, 7960000], [200000000, 250000000, 10220000], [250000000, 300000000, 12480000]]}, "Máy nước nóng lạnh": {"PVI 1 đổi 1": [[0, 5000000, 280000], [5000000, 10000000, 380000], [10000000, 15000000, 710000]]}, "AppleWatch": {"PVI BH mở rộng 1 năm": [[5000000, 25000000, 405000]], "PVI Rơi vỡ 6 tháng": [[3000000, 5000000, 220000], [5000000, 7000000, 360000], [7000000, 10000000, 430000], [10000000, 15000000, 595000], [15000000, 20000000, 840000], [20000000, 25000000, 1070000]], "PVI Rơi vỡ 12 tháng": [[3000000, 5000000, 390000], [5000000, 7000000, 600000], [7000000, 10000000, 805000], [10000000, 15000000, 988000], [15000000, 20000000, 1580000], [20000000, 25000000, 2010000]]}, "iPhone": {"PVI Rơi vỡ 6 tháng": [[0, 3000000, 150000], [3000000, 5000000, 200000], [5000000, 7000000, 310000], [7000000, 10000000, 430000], [10000000, 15000000, 640000], [15000000, 20000000, 1135000], [20000000, 25000000, 1150000], [25000000, 30000000, 1730000], [30000000, 40000000, 2085000], [40000000, 50000000, 2290000], [50000000, 80000000, 3310000], [80000000, 110000000, 4555000]], "PVI Rơi vỡ 12 tháng": [[0, 3000000, 270000], [3000000, 5000000, 350000], [5000000, 7000000, 530000], [7000000, 10000000, 770000], [10000000, 15000000, 1140000], [15000000, 20000000, 1775000], [20000000, 25000000, 2185000], [25000000, 30000000, 2560000], [30000000, 40000000, 3775000], [40000000, 50000000, 4420000], [50000000, 80000000, 6315000], [80000000, 110000000, 8685000]], "PVI 1 đổi 1": [[1000000, 70000000, 700000]], "PVI BH mở rộng 1 năm": [[1000000, 70000000, 590000]]}, "Gia dụng": {"PVI 1 đổi 1": [[0, 2000000, 210000], [2000000, 5000000, 270000], [5000000, 10000000, 570000], [10000000, 70000000, 1030000]], "PVI BH mở rộng 1 năm": [[0, 2000000, 210000], [2000000, 5000000, 270000], [5000000, 10000000, 570000], [10000000, 70000000, 1030000]], "PVI BH mở rộng 2 năm": [[0, 2000000, 280000], [2000000, 5000000, 380000], [5000000, 10000000, 880000], [10000000, 70000000, 1640000]]}, "Quạt điều hòa": {"PVI 1 đổi 1": [[0, 3000000, 260000], [3000000, 5000000, 310000], [5000000, 70000000, 360000]], "PVI BH mở rộng 1 năm": [[0, 3000000, 260000], [3000000, 5000000, 310000], [5000000, 70000000, 360000]], "PVI BH mở rộng 2 năm": [[0, 3000000, 360000], [3000000, 5000000, 440000], [5000000, 70000000, 530000]]}};
+const PVI_PMH = {"Tivi": 200000, "Máy lạnh": 200000, "Máy nước nóng": 200000, "Máy giặt/Máy sấy/MRC": 200000, "Tủ lạnh/Tủ đông/Tủ mát": 200000, "Gia dụng": 100000, "Quạt điều hòa": 100000}; // Phiếu mua hàng (PMH) kèm gói BH mở rộng PVI, theo sheet NCC PVI
+const pmhOf = (nhom, ten) => (/mở rộng/.test(ten) || (/1 đổi 1/.test(ten) && (nhom === "Gia dụng" || nhom === "Quạt điều hòa"))) ? (PVI_PMH[nhom] || 0) : 0;
+const PVI_IPHONE = {"IP18PM": {"PVI 1 đổi 1": 480000, "PVI BH mở rộng 1 năm": 520000, "PVI Rơi vỡ 12 tháng": 1600000}, "IPDUO": {"PVI 1 đổi 1": 700000, "PVI BH mở rộng 1 năm": 590000, "PVI Rơi vỡ 12 tháng": 2900000}};
+const isPvi11 = (t) => /1 đổi 1/.test(t);
+function getPviList(nhom, price, kind) {
+const code = kind === "11" ? "PVI11" : "PVIMR";
+return getPviGoc(nhom, price).filter(x => isPvi11(x.TenGoi) === (kind === "11")).map(x => ({ ...x, fee: apGiam(code, x.fee) }));
+}
+function getPviGoc(nhom, price) {
+const t = document.getElementById("iphoneModelType").value;
+if (nhom === "iPhone" && PVI_IPHONE[t]) {
+const list = Object.entries(PVI_IPHONE[t]).map(([TenGoi, fee]) => ({ TenGoi, fee }));
+const f = lookupBracketFee(PVI_RATES.iPhone["PVI Rơi vỡ 6 tháng"], price);
+if (t === "IP18PM" && f) list.push({ TenGoi: "PVI Rơi vỡ 6 tháng", fee: f });
+return list;
+}
+return Object.entries(PVI_RATES[nhom] || {}).map(([TenGoi, br]) => ({ TenGoi, fee: lookupBracketFee(br, price), pmh: pmhOf(nhom, TenGoi) })).filter(x => x.fee > 0);
+}
+let db = {
+bieuPhiPct: { BHKV: 3.5, BVMH: 4.5, PhiMin: 150000 },
+sanPham: [
+{ TenSP: "iPhone 18 Pro Max", NhomHang: "iPhone", GiaNiemYet: 34990000, GiaKM: 33990000 },
+{ TenSP: "Máy lọc nước Karofi KAQ-U95", NhomHang: "Máy lọc nước", GiaNiemYet: 7490000, GiaKM: 5890000 },
+{ TenSP: "Smart Tivi Samsung 55 inch", NhomHang: "Tivi", GiaNiemYet: 12900000, GiaKM: 10000000 }
+]
+};
+let activePkgs = new Set();
+let customPctMap = {};
+let bhmrYears = 1;
+let bhrvMonths = 12;
+let selectedLoiPackages = [];
+let cartItems = [];
+let isGopEnabled = false;
+let prepayMode = "PCT";
+const lamTron = (n) => Math.round(Number(n || 0) / 1000) * 1000;
+let bhkvOn = false;
+const BVMH_TABLE = { 5000000: { 6: 150000, 12: 250000 }, 6000000: { 6: 200000, 12: 300000 }, 12000000: { 6: 300000, 12: 500000 } }; // sheet NCC PVI - Bảo hiểm màn hình
+function getBvmh() {
+const amt = Number(document.getElementById("bvmhAmt").value) || 5000000;
+const term = Number(document.getElementById("bvmhTerm").value) || 6;
+const base = (BVMH_TABLE[amt] || {})[term] || 0;
+return { amt, term, base, fee: apGiam("BVMH", base) };
+}
+// BHKV (Bảo hiểm khoản vay) = tỷ lệ phí x số tiền trả chậm; trả chậm <= 5 triệu lấy 5 triệu (sheet NCC PVI)
+function bhkvRate(months) { return months <= 6 ? 2.6 : months <= 9 ? 2.9 : 3.5; }
+function toggleBhkv() {
+bhkvOn = !bhkvOn;
+document.getElementById("btnBhkv").classList.toggle("active", bhkvOn);
+renderSummary();
+}
+function getInsPrice() {
+const ny = parseNum(document.getElementById("giaNiemYet").value);
+return ny > 0 ? ny : getBaseMachinePrice();
+}
+const parseNum = (v) => Number(String(v || "").replace(/\D/g, "")) || 0;
+const fmtMoney = (n) => Math.round(Number(n || 0)).toLocaleString("vi-VN") + " đ";
+const fmtInput = (el) => { el.value = parseNum(el.value).toLocaleString("vi-VN"); };
+function lookupBracketFee(brackets, price) {
+if (!brackets || price <= 0) return 0;
+for (const [min, max, fee] of brackets) {
+if (price > min && price <= max) return fee;
+}
+return 0;
+}
+function initApp() {
+document.getElementById("spSuggestions").innerHTML = db.sanPham.map(sp => `<option value="${esc(sp.TenSP)}">`).join("");
+const hangs = [...new Set(DV_THAY_LOI.map(x => x.hang))];
+document.getElementById("loiHangSelect").innerHTML = hangs.map(h => `<option value="${h}">${h}</option>`).join("");
+onLoiHangChange();
+recalcCurrent();
+renderSummary();
+}
+function matchNhom(raw, ten) {
+const opts = [...document.getElementById("nhomHang").options].map(o => o.value);
+const n = String(raw || "").trim().toLowerCase();
+const hit = opts.find(o => o.toLowerCase() === n);
+if (hit) return hit;
+if (n === "điện thoại") return /iphone/i.test(ten) ? "iPhone" : "Điện thoại Android";
+return null;
+}
+function onProductInput() {
+const val = document.getElementById("tenSP").value.trim().toLowerCase();
+const found = db.sanPham.find(sp => String(sp.TenSP).trim().toLowerCase() === val);
+if (found) {
+const nhom = matchNhom(found.NhomHang, val);
+if (nhom) document.getElementById("nhomHang").value = nhom;
+else alert(`Nhóm hàng "${found.NhomHang}" trong Sheet không khớp danh sách. Hãy chọn nhóm hàng thủ công.`);
+document.getElementById("giaNiemYet").value = parseNum(found.GiaNiemYet).toLocaleString("vi-VN");
+document.getElementById("giaBanKM").value = parseNum(found.GiaKM).toLocaleString("vi-VN");
+}
+if (val.includes("18 pro")) document.getElementById("iphoneModelType").value = "IP18PM";
+else if (val.includes("duo")) document.getElementById("iphoneModelType").value = "IPDUO";
+recalcCurrent();
+}
+function togglePkg(btn, cls) {
+const code = btn.dataset.code;
+if (activePkgs.has(code)) {
+activePkgs.delete(code);
+btn.classList.remove(cls);
+} else {
+activePkgs.add(code);
+btn.classList.add(cls);
+}
+recalcCurrent();
+}
+function getBaseMachinePrice() {
+const ny = parseNum(document.getElementById("giaNiemYet").value);
+const km = parseNum(document.getElementById("giaBanKM").value);
+return km > 0 ? km : ny;
+}
+function getThoBreakdown(nhom, price) {
+const data = THO_RATES[nhom] || {};
+const ipType = document.getElementById("iphoneModelType").value;
+let items = [];
+if (activePkgs.has("BH11")) {
+let fee = 0;
+if (nhom === "iPhone" && ipType === "IP18PM") fee = 480000;
+else if (nhom === "iPhone" && ipType === "IPDUO") fee = 700000;
+else fee = lookupBracketFee(data.bh11, price);
+items.push({ code: "BH11", label: "BH 1 đổi 1 Thợ ĐMX", fee });
+}
+if (activePkgs.has("BHMR")) {
+const availYears = data.bhmr ? Object.keys(data.bhmr).map(Number) : [];
+if (availYears.length && !availYears.includes(bhmrYears)) bhmrYears = availYears[0];
+let fee = 0;
+if (nhom === "iPhone" && ipType === "IP18PM") fee = 575000;
+else if (nhom === "iPhone" && ipType === "IPDUO") fee = 590000;
+else fee = data.bhmr ? lookupBracketFee(data.bhmr[bhmrYears], price) : 0;
+items.push({ code: "BHMR", label: `BHMR Thợ ĐMX (Gói ${bhmrYears} năm)`, fee, availYears });
+}
+if (activePkgs.has("BHRV")) {
+let fee = 0;
+if (nhom === "iPhone" && ipType === "IP18PM") fee = bhrvMonths === 12 ? 1775000 : 0;
+else if (nhom === "iPhone" && ipType === "IPDUO") fee = bhrvMonths === 12 ? 3220000 : 0;
+else fee = data.bhrv ? lookupBracketFee(data.bhrv[bhrvMonths], price) : 0;
+items.push({ code: "BHRV", label: `BH Rơi vỡ Thợ ĐMX (${bhrvMonths} tháng)`, fee, hasMonths: !!data.bhrv });
+}
+return items.map(it => ({ ...it, label: it.label + nhanGiam(it.code), fee: apGiam(it.code, it.fee) }));
+}
+function onLoiHangChange() {
+const hang = document.getElementById("loiHangSelect").value;
+const list = DV_THAY_LOI.filter(x => x.hang === hang);
+document.getElementById("loiTenSpSelect").innerHTML = list.map(x => `<option value="${x.ten}">${x.ten}</option>`).join("");
+onLoiCalcChange();
+}
+function getCurrentLoiCalc() {
+const ten = document.getElementById("loiTenSpSelect").value;
+const nam = Number(document.getElementById("loiNamSelect").value);
+const row = DV_THAY_LOI.find(x => x.ten === ten) || DV_THAY_LOI[0];
+const tuple = row["y" + nam];
+const pctMap = { 1: 10, 2: 15, 3: 20, 4: 25 };
+return {
+hang: row.hang,
+ten: row.ten,
+nam,
+pct: pctMap[nam],
+coDuLieu: !!tuple,
+soLoi: tuple ? tuple[0] : 0,
+giaGoc: tuple ? tuple[1] : 0,
+giaSauGiam: tuple ? tuple[2] : 0
+};
+}
+function onLoiCalcChange() {
+const c = getCurrentLoiCalc();
+document.getElementById("loiQtyDisplay").innerText = c.coDuLieu ? `${c.soLoi} lõi` : "chưa có dữ liệu";
+document.getElementById("loiOrigPriceDisplay").innerText = fmtMoney(c.giaGoc);
+document.getElementById("loiDiscountBadge").innerText = `Năm ${c.nam} • Giảm ${c.pct}%`;
+document.getElementById("loiFinalPriceDisplay").innerText = c.coDuLieu ? fmtMoney(c.giaSauGiam) : "Chưa có giá";
+}
+function addLoiPackageToList() {
+const c = getCurrentLoiCalc();
+if (!c.coDuLieu) return alert("Chưa có dữ liệu giá cho năm này (bị mất trong code gốc).");
+selectedLoiPackages.push({ ...c, id: Date.now() + Math.random() });
+recalcCurrent();
+}
+function renderSelectedLoiList() {
+const box = document.getElementById("selectedLoiList");
+box.innerHTML = selectedLoiPackages.map((it, idx) => `<div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded border border-teal-200 text-xs"> <div> <b>[${it.hang}] ${it.ten}</b> - Gói ${it.nam} năm (${it.soLoi} lõi) <span class="text-[11px] text-slate-400 line-through ml-1">${fmtMoney(it.giaGoc)}</span> </div> <div class="flex items-center gap-2"> <span class="font-bold text-teal-700">${fmtMoney(it.giaSauGiam)}</span> <button type="button" onclick="selectedLoiPackages.splice(${idx},1); recalcCurrent()" class="text-red-500 font-bold">✕</button> </div> </div>`).join("");
+}
+const VSML_PKGS = [
+{ k: "6T", ten: "6 tháng - 1 lần", fee: 180000 },
+{ k: "1N", ten: "1 năm - 2 lần", fee: 320000 },
+{ k: "2N", ten: "2 năm - 4 lần", fee: 600000 },
+{ k: "3N", ten: "3 năm - 6 lần", fee: 840000 },
+{ k: "4N", ten: "4 năm - 8 lần", fee: 1120000 }
+];
+function getVsml() {
+const sel = document.getElementById("vsmlSelect");
+if (!sel.options.length) sel.innerHTML = VSML_PKGS.map(p => `<option value="${p.k}">${p.ten}: ${fmtMoney(p.fee)}</option>`).join("");
+return VSML_PKGS.find(p => p.k === sel.value) || VSML_PKGS[0];
+}
+function recalcCurrent() {
+const nhom = document.getElementById("nhomHang").value;
+const machinePrice = getBaseMachinePrice();
+document.getElementById("specialIphoneWrap").classList.toggle("hidden", nhom !== "iPhone");
+const insPrice = getInsPrice();
+const thoItems = getThoBreakdown(nhom, insPrice);
+const thoBox = document.getElementById("thoBox");
+let thoSum = 0;
+if (thoItems.length > 0) {
+thoBox.classList.remove("hidden");
+document.getElementById("thoRows").innerHTML = thoItems.map(it => {
+thoSum += it.fee;
+let extraCtrl = "";
+if (it.code === "BHMR" && it.availYears.length > 1) {
+extraCtrl = `<select onchange="bhmrYears=Number(this.value); recalcCurrent()" class="border border-amber-300 rounded px-1.5 py-0.5 text-[11px] bg-white">${it.availYears.map(y => `<option value="${y}" ${y === bhmrYears ? "selected" : ""}>Gói ${y} năm</option>`).join("")}</select>`;
+}
+if (it.code === "BHRV" && it.hasMonths) {
+extraCtrl = `<select onchange="bhrvMonths=Number(this.value); recalcCurrent()" class="border border-amber-300 rounded px-1.5 py-0.5 text-[11px] bg-white"> <option value="6" ${bhrvMonths === 6 ? "selected" : ""}>6 tháng</option> <option value="12" ${bhrvMonths === 12 ? "selected" : ""}>12 tháng</option> </select>`;
+}
+return `<div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded border border-amber-200 text-xs"> <div class="flex items-center gap-2"> <span class="font-medium text-slate-800">${it.label}</span> ${extraCtrl} </div> <span class="font-bold text-amber-800">${fmtMoney(it.fee)}</span> </div>`;
+}).join("");
+} else {
+thoBox.classList.add("hidden");
+}
+let pctInsSum = 0;
+const bvmhBox = document.getElementById("bvmhBox");
+if (activePkgs.has("BVMH")) {
+bvmhBox.classList.remove("hidden");
+const bv = getBvmh();
+pctInsSum += bv.fee;
+document.getElementById("bvmhFee").innerText = fmtMoney(bv.fee) + nhanGiam("BVMH");
+} else {
+bvmhBox.classList.add("hidden");
+}
+const hasNY = parseNum(document.getElementById("giaNiemYet").value) > 0;
+document.getElementById("insPriceNote").innerHTML = hasNY
+? `Khung giá tính bảo hiểm: <b class="text-blue-700">giá niêm yết ${fmtMoney(insPrice)}</b>`
+: `Khung giá tính bảo hiểm: <b class="text-amber-600">chưa nhập giá niêm yết, tạm dùng giá bán ${fmtMoney(insPrice)}</b>`;
+let pviFee = 0;
+[["11", "PVI11", "pvi11Box", "pvi11Select"], ["MR", "PVIMR", "pviMrBox", "pviMrSelect"]].forEach(([kind, code, boxId, selId]) => {
+const on = activePkgs.has(code);
+document.getElementById(boxId).classList.toggle("hidden", !on);
+if (!on) return;
+const validPvi = getPviList(nhom, insPrice, kind);
+const sel = document.getElementById(selId);
+const prev = sel.value;
+sel.innerHTML = validPvi.length ? validPvi.map(r => `<option value="${r.TenGoi}">${r.TenGoi}: ${fmtMoney(r.fee)}${r.pmh ? " (PMH " + fmtMoney(r.pmh) + ")" : ""}</option>`).join("") : `<option value="">Không có gói ${kind === "11" ? "PVI 1-1" : "PVI MR"} cho nhóm / khung giá này</option>`;
+if (validPvi.some(r => r.TenGoi === prev)) sel.value = prev;
+const chosenP = validPvi.find(r => r.TenGoi === sel.value);
+if (chosenP) pviFee += chosenP.fee;
+});
+const hasLoi = activePkgs.has("THAYLOI");
+document.getElementById("thayLoiBox").classList.toggle("hidden", !hasLoi);
+let loiSum = 0;
+if (hasLoi) {
+if (selectedLoiPackages.length === 0) {
+loiSum = getCurrentLoiCalc().giaSauGiam;
+} else {
+loiSum = selectedLoiPackages.reduce((s, x) => s + x.giaSauGiam, 0);
+}
+renderSelectedLoiList();
+}
+const hasVsml = activePkgs.has("VSML");
+document.getElementById("vsmlBox").classList.toggle("hidden", !hasVsml);
+const vsml = getVsml();
+document.getElementById("vsmlFee").innerText = fmtMoney(vsml.fee);
+const vsmlSum = hasVsml ? vsml.fee : 0;
+document.getElementById("currentItemTotal").innerText = fmtMoney(machinePrice + thoSum + pctInsSum + pviFee + loiSum + vsmlSum);
+if (cartItems.length === 0) renderSummary();
+}
+function buildCurrentItemObject() {
+const nhom = document.getElementById("nhomHang").value;
+const tenSP = document.getElementById("tenSP").value.trim() || nhom;
+const machinePrice = getBaseMachinePrice();
+const insPrice = getInsPrice();
+let addons = [];
+let insSum = 0;
+getThoBreakdown(nhom, insPrice).forEach(it => {
+insSum += it.fee;
+addons.push({ label: it.label, fee: it.fee });
+});
+if (activePkgs.has("BVMH")) {
+const bv = getBvmh();
+insSum += bv.fee;
+addons.push({ label: `BV Màn hình ${fmtMoney(bv.amt)} - ${bv.term} tháng${nhanGiam("BVMH")}`, fee: bv.fee });
+}
+[["11", "PVI11", "pvi11Select"], ["MR", "PVIMR", "pviMrSelect"]].forEach(([kind, code, selId]) => {
+if (!activePkgs.has(code)) return;
+const chosen = getPviList(nhom, insPrice, kind).find(r => r.TenGoi === document.getElementById(selId).value);
+if (chosen) {
+insSum += chosen.fee;
+addons.push({ label: chosen.TenGoi + nhanGiam(code) + (chosen.pmh ? " (PMH " + fmtMoney(chosen.pmh) + ")" : ""), fee: chosen.fee, pmh: chosen.pmh || 0 });
+}
+});
+let serviceSum = 0;
+if (activePkgs.has("THAYLOI")) {
+const pkgsToUse = selectedLoiPackages.length > 0 ? selectedLoiPackages : [getCurrentLoiCalc()].filter(p => p.coDuLieu);
+pkgsToUse.forEach(p => {
+serviceSum += p.giaSauGiam;
+addons.push({
+label: `Thay lõi ${p.ten} - Năm ${p.nam} (${p.soLoi} lõi, gốc ${fmtMoney(p.giaGoc)} -${p.pct}%)`,
+fee: p.giaSauGiam
+});
+});
+}
+if (activePkgs.has("VSML")) {
+const v = getVsml();
+serviceSum += v.fee;
+addons.push({ label: `VSML - Vệ sinh máy lạnh ${v.ten}`, fee: v.fee });
+}
+return { tenSP, nhom, machinePrice, serviceSum, insSum, addons };
+}
+function addToCart() {
+const item = buildCurrentItemObject();
+if (item.machinePrice === 0 && item.addons.length === 0) return alert("Vui lòng nhập giá sản phẩm hoặc chọn gói dịch vụ!");
+cartItems.push(item);
+resetCurrentForm();
+renderSummary();
+}
+function clearCart() {
+cartItems = [];
+bhkvOn = false; document.getElementById("btnBhkv").classList.remove("active");
+comboPct = 0;
+resetCurrentForm();
+renderSummary();
+}
+function resetCurrentForm() {
+document.getElementById("tenSP").value = "";
+document.getElementById("giaNiemYet").value = "0";
+document.getElementById("giaBanKM").value = "0";
+activePkgs.clear();
+customPctMap = {};
+selectedLoiPackages = [];
+document.querySelectorAll(".pill-btn[data-code]").forEach(b => b.classList.remove("active", "pvi-active", "tho-active", "mnn-active", "vsml-active"));
+recalcCurrent();
+}
+function toggleGop() {
+isGopEnabled = !isGopEnabled;
+const btn = document.getElementById("btnGopToggle");
+btn.innerText = isGopEnabled ? "GÓP (Đang bật)" : "GÓP (Tắt)";
+btn.classList.toggle("active", isGopEnabled);
+document.getElementById("gopConfigPanel").classList.toggle("hidden", !isGopEnabled);
+if (!isGopEnabled) { bhkvOn = false; document.getElementById("btnBhkv").classList.remove("active"); }
+document.getElementById("btnBhkv").classList.toggle("hidden", !isGopEnabled);
+renderSummary();
+}
+function onNtcChange() {
+const ntc = document.getElementById("ntcSelect").value;
+const presets = {
+"Home Credit": [0, 11000],
+"FE Credit": [0, 12000],
+"Mcredit": [0, 12000],
+"Shinhan/Mirae": [0, 12000],
+"MWG Paylater/Kredivo": [0, 22000]
+};
+const p = presets[ntc];
+document.getElementById("laiSuatPct").value = p ? p[0] : "";
+document.getElementById("phiThuHo").value = p ? p[1].toLocaleString("vi-VN") : "";
+renderSummary();
+}
+function setPrepayMode(mode) {
+prepayMode = mode;
+document.getElementById("traTruocPct").classList.toggle("hidden", mode !== "PCT");
+document.getElementById("traTruocAmt").classList.toggle("hidden", mode !== "AMT");
+document.getElementById("modePctBtn").className = mode === "PCT" ? "px-2 py-0.5 bg-blue-600 text-white font-semibold" : "px-2 py-0.5 bg-white text-slate-600";
+document.getElementById("modeAmtBtn").className = mode === "AMT" ? "px-2 py-0.5 bg-blue-600 text-white font-semibold" : "px-2 py-0.5 bg-white text-slate-600";
+renderSummary();
+}
+let comboPct = 0;
+function setCombo(p) { comboPct = p; renderSummary(); }
+function renderSummary() {
+const displayList = cartItems.length > 0 ? cartItems : [buildCurrentItemObject()];
+const isPreview = cartItems.length === 0;
+document.getElementById("cartContainer").innerHTML = displayList.map((it, idx) => `<div class="p-2.5 rounded-lg border ${isPreview ? 'border-dashed border-slate-200 bg-slate-50/50' : 'border-slate-200 bg-white'} text-xs space-y-1"><div class="flex justify-between items-start gap-2"><div><span class="font-bold text-slate-800">${idx + 1}. ${esc(it.tenSP)}</span> <span class="text-[11px] text-slate-400">(${it.nhom})</span></div><div class="flex items-center gap-2 shrink-0"><span class="font-semibold">${fmtMoney(it.machinePrice)}</span>${!isPreview ? `<button type="button" onclick="cartItems.splice(${idx},1); renderSummary()" class="text-red-500 font-bold no-print">✕</button>` : ''}</div></div>${it.addons.map(a => `<div class="flex justify-between gap-2 text-slate-500"><span>+ ${esc(a.label)}</span><span>${fmtMoney(a.fee)}</span></div>`).join("")}</div>`).join("");
+const baseSum = displayList.reduce((s, x) => s + x.machinePrice + x.serviceSum, 0);
+const insSum = displayList.reduce((s, x) => s + x.insSum, 0);
+const machineSum = displayList.reduce((s, x) => s + x.machinePrice, 0);
+const comboGiam = Math.round(machineSum * comboPct / 100);
+const cashTotal = lamTron(baseSum - comboGiam + insSum);
+document.getElementById("comboSelect").value = String(comboPct);
+document.getElementById("comboRow").classList.toggle("hidden", comboPct === 0);
+document.getElementById("lblCombo").innerText = `Giảm combo ${comboPct}% trên giá máy sau KM (${fmtMoney(machineSum)}):`;
+document.getElementById("sumCombo").innerText = "-" + fmtMoney(comboGiam);
+document.getElementById("sumBase").innerText = fmtMoney(baseSum);
+document.getElementById("sumIns").innerText = fmtMoney(insSum);
+document.getElementById("sumCashTotal").innerText = fmtMoney(cashTotal);
+let grandTotal = cashTotal;
+const gopBox = document.getElementById("gopSummaryRows");
+if (isGopEnabled && cashTotal > 0) {
+gopBox.classList.remove("hidden");
+const ntc = document.getElementById("ntcSelect").value;
+const months = Number(document.getElementById("kyHanSelect").value) || 6;
+const rate = Number(document.getElementById("laiSuatPct").value) || 0;
+const feeTh = parseNum(document.getElementById("phiThuHo").value);
+const machineNet = Math.max(0, machineSum - comboGiam);
+let cashExtra = displayList.reduce((s, x) => s + x.serviceSum, 0) + insSum;
+let prepay = prepayMode === "PCT"
+? Math.round(machineNet * (Number(document.getElementById("traTruocPct").value) / 100))
+: Math.min(parseNum(document.getElementById("traTruocAmt").value), machineNet);
+const pctActual = machineNet > 0 ? Math.round((prepay / machineNet) * 100) : 0;
+const loan = machineNet - prepay;
+let bhkvFee = 0, bhkvRt = 0, bhkvBase = 0;
+if (bhkvOn && loan > 0) {
+bhkvRt = bhkvRate(months);
+bhkvBase = Math.max(loan, 5000000);
+bhkvFee = apGiam("BHKV", Math.round(bhkvBase * bhkvRt / 100));
+cashExtra += bhkvFee;
+}
+document.getElementById("bhkvRow").classList.toggle("hidden", !(bhkvOn && loan > 0));
+document.getElementById("lblBhkv").innerText = `BHKV ${String(bhkvRt).replace(".", ",")}% × ${fmtMoney(bhkvBase)}${loan < 5000000 ? " (tối thiểu 5 triệu)" : ""}${months > 12 ? " ⚠ >12T tạm áp 3,5%" : ""}${nhanGiam("BHKV")}:`;
+document.getElementById("sumBhkv").innerText = fmtMoney(bhkvFee);
+const upfront = lamTron(prepay + cashExtra);
+const monthly = lamTron((loan / months) + (loan * (rate / 100)) + feeTh);
+grandTotal = upfront + (monthly * months);
+document.getElementById("lblNtcSummary").innerText = `Trả góp (${ntc} - ${months}T):`;
+document.getElementById("lblPrepayPct").innerText = `TT ${pctActual}% tiền máy`;
+document.getElementById("sumPrepay").innerText = fmtMoney(prepay) + (cashExtra > 0 ? " (+" + fmtMoney(cashExtra) + " BH/DV)" : "");
+document.getElementById("sumMonthly").innerText = fmtMoney(monthly) + " / tháng";
+if (document.getElementById("laiSuatPct").value === "" || document.getElementById("phiThuHo").value === "") {
+document.getElementById("sumMonthly").innerText = "Chưa nhập lãi suất / phí";
+grandTotal = null;
+}
+} else {
+gopBox.classList.add("hidden");
+}
+document.getElementById("sumGrandTotal").innerText = grandTotal === null ? "—" : fmtMoney(grandTotal);
+document.getElementById("stickyTotal").innerText = grandTotal === null ? "—" : fmtMoney(grandTotal);
+document.getElementById("stickySub").innerText = (isGopEnabled && cashTotal > 0) ? "Trả ngay " + document.getElementById("sumPrepay").innerText.replace(/ \(\+.*$/, "") + " · Góp " + document.getElementById("sumMonthly").innerText : "Thanh toán tiền mặt";
+document.getElementById("sumDiff").innerText = grandTotal === null ? "—" : fmtMoney(grandTotal - cashTotal);
+}
+function openMissingGroupsModal() { document.getElementById("missingModal").classList.remove("hidden"); }
+function openSettings() {
+document.getElementById("settingsModal").classList.remove("hidden");
+document.getElementById("pwdGate").classList.remove("hidden");
+document.getElementById("settingsBody").classList.add("hidden");
+document.getElementById("pwdInput").value = "";
+var ok = 0; try { ok = Number(sessionStorage.getItem("tv_unlock") || 0); } catch (e) {}
+if (Date.now() < ok) showSettingsBody();
+}
+function unlockSettings() {
+if (document.getElementById("pwdInput").value !== cfg.password) return alert("Sai mật khẩu!");
+showSettingsBody();
+}
+function showSettingsBody() {
+document.getElementById("pwdGate").classList.add("hidden");
+document.getElementById("settingsBody").classList.remove("hidden");
+document.getElementById("cfgApiUrl").value = cfg.apiUrl;
+document.getElementById("cfgNewPwd").value = cfg.password;
+MA_BH.forEach(c => document.getElementById("giam_" + c).value = getGiam(c));
+}
+function saveSettings() {
+cfg.apiUrl = document.getElementById("cfgApiUrl").value.trim();
+cfg.password = document.getElementById("cfgNewPwd").value.trim() || "1234";
+cfg.giam = Object.fromEntries(MA_BH.map(c => [c, Math.min(100, Math.max(0, Number(document.getElementById("giam_" + c).value) || 0))]));
+localStorage.setItem("tv_cfg_v2", JSON.stringify(cfg));
+try { localStorage.setItem("tv_setup_done", "1"); } catch (e) {}
+firstRunCheck();
+document.getElementById("settingsModal").classList.add("hidden");
+recalcCurrent();
+renderSummary();
+syncFromGoogleSheet();
+}
+
+function pad2(n) { return String(n).padStart(2, "0"); }
+function loadScriptOnce(src) {
+return new Promise((ok, fail) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
+}
+async function captureOrder() {
+const card = document.querySelector(".print-card");
+const btn = document.getElementById("btnCapture");
+if (!card) return;
+const old = btn.innerText; btn.disabled = true; btn.innerText = "Đang chụp...";
+try {
+if (!window.html2canvas) {
+try { await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"); }
+catch (e) { await loadScriptOnce("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"); }
+}
+const now = new Date();
+const stamp = pad2(now.getDate()) + "/" + pad2(now.getMonth() + 1) + "/" + now.getFullYear() + " " + pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + ":" + pad2(now.getSeconds());
+const fileStamp = now.getFullYear() + pad2(now.getMonth() + 1) + pad2(now.getDate()) + "_" + pad2(now.getHours()) + pad2(now.getMinutes()) + pad2(now.getSeconds());
+const shot = await window.html2canvas(card, { backgroundColor: "#ffffff", scale: 2, useCORS: true, logging: false, ignoreElements: (el) => el.classList && el.classList.contains("no-print") });
+const barH = 44 * 2;
+const out = document.createElement("canvas");
+out.width = shot.width; out.height = shot.height + barH;
+const ctx = out.getContext("2d");
+ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, out.width, out.height);
+ctx.drawImage(shot, 0, 0);
+ctx.fillStyle = "#e2e8f0"; ctx.fillRect(0, shot.height, out.width, 2);
+ctx.fillStyle = "#334155"; ctx.font = "600 " + (14 * 2) + "px system-ui, -apple-system, Segoe UI, Roboto, sans-serif"; ctx.textBaseline = "middle";
+ctx.fillText("Thời gian chụp: " + stamp, 16 * 2, shot.height + barH / 2);
+const blob = await new Promise((r) => out.toBlob(r, "image/png"));
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url; a.download = "don-hang_" + fileStamp + ".png";
+document.body.appendChild(a); a.click(); a.remove();
+setTimeout(() => URL.revokeObjectURL(url), 10000);
+} catch (e) {
+alert("Không chụp được ảnh đơn hàng: " + (e && e.message ? e.message : e) + "\nKiểm tra kết nối mạng rồi thử lại.");
+} finally { btn.disabled = false; btn.innerText = old; }
+}
+async function syncFromGoogleSheet() {
+if (!cfg.apiUrl) return;
+const badge = document.getElementById("syncBadge");
+badge.innerText = "Đang đồng bộ từ Google Sheet (loại trừ LichSuTuVan)...";
+try {
+const res = await fetch(cfg.apiUrl);
+if (!res.ok) throw new Error("HTTP " + res.status);
+const data = await res.json();
+if (data.status === "error" || data.result === "error") throw new Error("Web App trả về lỗi");
+if (data.sanPham?.length) {
+db.sanPham = data.sanPham;
+document.getElementById("spSuggestions").innerHTML = db.sanPham.map(sp => `<option value="${esc(sp.TenSP)}">`).join("");
+}
+recalcCurrent();
+badge.innerText = "✓ Đã đồng bộ Google Sheet lúc " + new Date().toLocaleTimeString();
+} catch (e) {
+badge.innerText = "⚠ Đồng bộ thất bại, đang dùng biểu phí nạp sẵn từ File BH";
+}
+}
+async function saveOrderToSheet() {
+if (!cfg.apiUrl) return alert("Vui lòng vào ⚙️ Cài đặt và dán link Web App URL trước khi lưu!");
+const btn = document.getElementById("btnSaveOrder");
+btn.innerText = "Đang lưu...";
+const list = cartItems.length > 0 ? cartItems : [buildCurrentItemObject()];
+const desc = list.map(it => `${it.tenSP} (${fmtMoney(it.machinePrice)}) [${it.addons.map(a => a.label).join(", ")}]`).join(" | ") + (comboPct ? ` | Giảm combo ${comboPct}%` : "");
+try {
+const res = await fetch(cfg.apiUrl, {
+method: "POST",
+headers: { "Content-Type": "text/plain;charset=utf-8" },
+body: JSON.stringify({
+chiTietDon: desc,
+tongTienMat: document.getElementById("sumCashTotal").innerText,
+tongPhaiTra: document.getElementById("sumGrandTotal").innerText,
+chenhLech: document.getElementById("sumDiff").innerText
+})
+});
+const text = await res.text();
+if (!res.ok || text.trim().startsWith("<") || /"(status|result)"\s*:\s*"error"/i.test(text)) throw new Error("Web App trả về lỗi");
+alert("Đã gửi đơn tư vấn lên sheet LichSuTuVan. Hãy mở Sheet để kiểm tra dòng mới.");
+} catch (e) {
+alert("Lỗi khi gửi dữ liệu lên Sheet! Kiểm tra link /exec và quyền truy cập của Web App.");
+}
+btn.innerText = "Lưu đơn";
+}
+let ssKetQua = [], ssData = null;
+const NHOM_ICT = ["iPhone", "Điện thoại Android", "Laptop", "MacBook", "Tablet", "iPad", "AppleWatch"];
+let ssNguonTay = false;
+function chonNguonSS() { return document.getElementById("ssNguon").value; }
+function autoNguon() {
+if (ssNguonTay) return;
+document.getElementById("ssNguon").value = NHOM_ICT.includes(document.getElementById("nhomHang").value) ? "dmx,fpt,vt" : "dmx,dmcl";
+}
+function toggleSS(open) {
+const p = document.getElementById("ssPanel");
+const show = typeof open === "boolean" ? open : p.classList.contains("hidden");
+p.classList.toggle("hidden", !show);
+document.getElementById("ssArrow").innerText = show ? "▴ Thu gọn" : "▾ Mở";
+if (show) { autoNguon(); const q = document.getElementById("ssQuery"); if (!q.value) q.value = document.getElementById("tenSP").value || ""; }
+}
+document.getElementById("nhomHang").addEventListener("change", autoNguon);
+// ---- Chấm điểm độ khớp giữa từ khóa và tên sản phẩm (không phân biệt hoa thường, dấu, "55inch"="55 inch")
+const chuanHoa = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, " ").trim();
+const DONG_NGHIA = { tv: ["tivi", "tv"], tivi: ["tivi", "tv"], dtdd: ["dien", "thoai"], ml: ["may", "lanh"] };
+function chamDiem(q, ten) {
+const qt = chuanHoa(q).split(" ").filter(Boolean);
+if (!qt.length) return { diem: 0, thieu: [] };
+const nt = chuanHoa(ten), nGon = nt.replace(/ /g, ""), toks = nt.split(" ");
+let got = 0, tot = 0;
+const thieu = [];
+qt.forEach(t => {
+const model = /[a-z]/.test(t) && /\d/.test(t) && t.length >= 4;
+const w = model ? 3 : 1;
+tot += w;
+let hit;
+if (model) hit = nGon.includes(t);
+else if (/^\d+$/.test(t)) hit = toks.some(x => x === t || (x.startsWith(t) && /^[a-z]/.test(x.slice(t.length))));
+else hit = (DONG_NGHIA[t] || [t]).some(x => toks.includes(x) || nt.includes(x));
+if (hit) got += w; else thieu.push(t);
+});
+return { diem: got / tot, thieu };
+}
+async function soSanhGia() {
+const q = (document.getElementById("ssQuery").value || document.getElementById("tenSP").value).trim();
+const nguon = chonNguonSS();
+const st = document.getElementById("ssStatus"), btn = document.getElementById("btnSoSanh");
+if (q.length < 2) { st.innerText = "Hãy nhập tên sản phẩm (ít nhất 2 ký tự)."; return; }
+if (!cfg.apiUrl) { st.innerText = "Chưa có link Apps Script trong Cài đặt."; return; }
+btn.disabled = true; st.innerText = "Đang tìm \"" + q + "\" trên " + nguon.split(",").length + " website...";
+document.getElementById("ssResults").innerHTML = ""; document.getElementById("ssBest").innerHTML = "";
+try {
+const res = await fetch(cfg.apiUrl + (cfg.apiUrl.includes("?") ? "&" : "?") + "q=" + encodeURIComponent(q) + "&sites=" + encodeURIComponent(nguon));
+if (!res.ok) throw new Error("HTTP " + res.status);
+const data = await res.json();
+if (data.error) throw new Error(data.error);
+if (!Array.isArray(data.sites)) throw new Error("Apps Script chưa cập nhật bản có so sánh giá");
+ssData = data; ssData.queryGoc = q; ssData.nguon = nguon;
+ssData.sites.forEach(s => s.items.forEach(it => { const r = chamDiem(q, it.ten); it.diem = r.diem; it.thieu = r.thieu; }));
+ssData.luc = new Date().toLocaleTimeString("vi-VN");
+veKetQuaSS();
+} catch (e) {
+st.innerText = "Không tìm được: " + e.message + ". Kiểm tra link Apps Script và đã deploy bản mới chưa.";
+}
+btn.disabled = false;
+}
+function veKetQuaSS() {
+if (!ssData) return;
+const kieu = document.getElementById("ssSort").value, hienAll = document.getElementById("ssAll").checked;
+const giaToi = parseNum(document.getElementById("giaBanKM").value);
+const NGUONG = 0.6;
+const cmp = kieu === "gia" ? (a, b) => a.gia - b.gia : (a, b) => (b.diem - a.diem) || (a.gia - b.gia);
+const diffTxt = (g) => !giaToi ? "" : g === giaToi ? `<span class="text-slate-500">bằng giá của bạn</span>` : g < giaToi ? `<span class="text-emerald-700">rẻ hơn giá của bạn ${fmtMoney(giaToi - g)}</span>` : `<span class="text-red-600">đắt hơn giá của bạn ${fmtMoney(g - giaToi)}</span>`;
+const dangChon = (ssData.nguon || chonNguonSS()).split(",");
+ssKetQua = ssData.sites.filter(s => !s.ma || dangChon.includes(s.ma)).map(s => {
+const khop = s.items.filter(x => x.diem >= NGUONG).sort(cmp);
+const gan = s.items.filter(x => x.diem < NGUONG).sort((a, b) => (b.diem - a.diem) || (a.gia - b.gia));
+const hien = (hienAll ? khop.concat(gan) : khop.length ? khop : gan.slice(0, 3)).slice(0, hienAll ? 20 : 8);
+return Object.assign({}, s, { khop: khop, hien: hien, chiGanDung: !khop.length });
+});
+// Bảng tóm tắt: món khớp nhất (rồi rẻ nhất) của từng website
+const best = ssKetQua.map(s => { const t = s.khop.slice().sort((a, b) => (b.diem - a.diem) || (a.gia - b.gia))[0]; return t ? { s, t } : null; }).filter(Boolean);
+const minGia = best.length ? Math.min(...best.map(x => x.t.gia)) : 0;
+document.getElementById("ssBest").innerHTML = best.length ? `<div class="font-semibold text-slate-600">Món khớp nhất của mỗi website</div><div class="overflow-x-auto"><table class="w-full text-left border border-slate-200"><thead class="bg-slate-50"><tr><th class="p-1.5">Website</th><th class="p-1.5">Sản phẩm</th><th class="p-1.5 text-right">Giá bán</th><th class="p-1.5 text-right">Giá gốc</th><th class="p-1.5">So với giá của bạn</th></tr></thead><tbody>${best.map(({ s, t }) => `<tr class="border-t ${t.gia === minGia && best.length > 1 ? "bg-emerald-50" : ""}"><td class="p-1.5 font-semibold">${esc(s.ten)}</td><td class="p-1.5"><a href="${esc(t.link)}" target="_blank" rel="noopener noreferrer" class="hover:underline">${esc(t.ten)}</a></td><td class="p-1.5 text-right font-bold text-blue-700">${fmtMoney(t.gia)}${t.gia === minGia && best.length > 1 ? " ⭐" : ""}</td><td class="p-1.5 text-right text-slate-400">${t.giaGoc ? "<s>" + fmtMoney(t.giaGoc) + "</s>" : "—"}</td><td class="p-1.5">${diffTxt(t.gia) || "—"}</td></tr>`).join("")}</tbody></table></div>` : "";
+const tong = ssKetQua.reduce((n, s) => n + s.khop.length, 0);
+document.getElementById("ssStatus").innerText = `Kết quả cho "${ssData.queryGoc}" lúc ${ssData.luc}: ${tong} món khớp (≥ 60% từ khóa). ⭐ là giá thấp nhất trong các món khớp nhất; hãy kiểm tra cùng model, cùng dung lượng.`;
+document.getElementById("ssResults").innerHTML = ssKetQua.map((s, si) => {
+const minS = s.hien.length ? Math.min(...s.hien.map(x => x.gia)) : 0;
+const rows = s.hien.map((it, ii) => {
+const giam = it.giaGoc ? Math.round((1 - it.gia / it.giaGoc) * 100) : 0;
+const nhan = it.diem >= 1 ? `<span class="text-emerald-700">khớp 100%</span>` : it.diem >= NGUONG ? `<span class="text-emerald-700">khớp ${Math.round(it.diem * 100)}%</span>` : `<span class="text-amber-600">ít khớp ${Math.round(it.diem * 100)}%</span>`;
+const anh = it.anh && /^https:/.test(it.anh) ? `<img src="${esc(it.anh)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:56px;height:56px;object-fit:contain" class="shrink-0 rounded bg-white">` : "";
+return `<div class="flex gap-2 border rounded-lg p-2 ${it.gia === minS && it.diem >= NGUONG ? "border-emerald-400 bg-emerald-50" : "border-slate-200"}">${anh}<div class="min-w-0 flex-1"><a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-800 hover:underline">${esc(it.ten)}</a><div class="mt-0.5"><b class="text-blue-700 text-sm">${fmtMoney(it.gia)}</b>${it.giaGoc ? ` <s class="text-slate-400">${fmtMoney(it.giaGoc)}</s> <span class="text-red-600">-${giam}%</span>` : ""}${it.gia === minS && it.diem >= NGUONG && s.hien.length > 1 ? ' <span class="text-emerald-700 font-semibold">rẻ nhất</span>' : ""}</div><div class="text-slate-500 flex flex-wrap gap-x-2">${nhan}${it.thieu && it.thieu.length && it.diem < 1 ? `<span>thiếu: ${esc(it.thieu.join(", "))}</span>` : ""}${it.traGop0 ? "<span>Trả góp 0%</span>" : ""}${it.qua ? `<span>Quà ${fmtMoney(it.qua)}</span>` : ""}${it.hetHang ? '<span class="text-red-600">Hết hàng</span>' : ""}</div><div class="flex flex-wrap items-center justify-between gap-x-2">${diffTxt(it.gia)}<button type="button" onclick="dungGiaSS(${si},${ii})" class="text-blue-600 hover:underline shrink-0">Dùng giá này</button></div></div></div>`;
+}).join("");
+const note = s.qDung ? `<div class="text-amber-700">Không có kết quả cho từ khóa đầy đủ, đã tìm lại với "${esc(s.qDung)}".</div>` : "";
+const body = s.hien.length ? rows : `<div class="text-amber-700">${esc(s.loi || "Không có kết quả")}</div>`;
+const canh = s.chiGanDung && s.hien.length ? `<div class="text-amber-700">Không có món nào khớp từ khóa; đang hiện vài món gần đúng.</div>` : "";
+return `<div class="space-y-2"><div class="flex justify-between items-center"><b>${esc(s.ten)} <span class="font-normal text-slate-400">(${s.khop.length}/${s.items.length} khớp)</span></b><a href="${esc(s.urlTim)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">Mở trang tìm ↗</a></div>${note}${canh}${body}</div>`;
+}).join("");
+}
+function dungGiaSS(si, ii) {
+const it = ssKetQua[si] && ssKetQua[si].hien[ii];
+if (!it) return;
+document.getElementById("giaBanKM").value = it.gia.toLocaleString("vi-VN");
+if (it.giaGoc) document.getElementById("giaNiemYet").value = it.giaGoc.toLocaleString("vi-VN");
+recalcCurrent();
+}
+
+initApp();
+onNtcChange();
+syncFromGoogleSheet();
+if (/[?&]settings=1/.test(location.search)) setTimeout(openSettings, 50);
+
+function firstRunCheck() {
+let done = false; try { done = localStorage.getItem("tv_setup_done") === "1"; } catch (e) {}
+document.getElementById("firstRun").classList.toggle("hidden", done);
+return done;
+}
+if (!firstRunCheck()) setTimeout(openSettings, 100);
+</script>
+</body>
+</html>
