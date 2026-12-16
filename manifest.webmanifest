@@ -1,9 +1,0 @@
-{
-  "name": "Bill & POS",
-  "short_name": "Bill & POS",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#F5F4EF",
-  "theme_color": "#0B6B5F",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
-}
