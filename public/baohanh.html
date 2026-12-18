@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>In Phiếu Bảo Hành A5</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#eef2f5;color:#000;display:flex;justify-content:center;align-items:flex-start;gap:24px;padding:16px;flex-wrap:wrap}
+
+/* ---------- BẢNG NHẬP ---------- */
+.panel{width:390px;max-width:100%;background:#fff;padding:18px;border-radius:16px;box-shadow:0 4px 14px rgba(15,23,42,.1);position:sticky;top:16px}
+.panel h2{font-size:17px;color:#1d4ed8;border-bottom:2px solid #e8eaed;padding-bottom:8px;margin-bottom:12px}
+.fg{margin-bottom:10px}
+.fg label{display:block;font-size:12.5px;font-weight:700;margin-bottom:3px;color:#334155}
+.fg input,.fg select{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;font-family:inherit;background:#fff}
+.fg input:focus,.fg select:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px #dbeafe}
+.r2{display:flex;gap:10px}.r2 .fg{flex:1;min-width:0}
+.tpl{display:flex;gap:8px;margin-bottom:12px}
+.tpl button{flex:1;padding:10px 6px;border:1.5px solid #cbd5e1;background:#f8fafc;border-radius:12px;font-size:13px;font-weight:700;color:#475569;cursor:pointer}
+.tpl button.on{background:#2563eb;border-color:#2563eb;color:#fff;box-shadow:0 4px 12px -2px rgba(37,99,235,.45)}
+details.adv{margin:6px 0 12px;border:1px dashed #cbd5e1;border-radius:12px;padding:8px 10px;background:#f8fafc}
+details.adv summary{font-size:13px;font-weight:700;color:#475569;cursor:pointer}
+details.adv .fg{margin-top:10px}
+.btns{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;padding:12px;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer}
+.btn.print{background:#2563eb;color:#fff}.btn.reset{background:#f1f5f9;color:#334155}
+.hint{font-size:11.5px;color:#64748b;margin-top:6px;line-height:1.35}
+
+/* ---------- PHIẾU A5 ---------- */
+.a5{width:148mm;height:210mm;background:#fff;padding:7mm 9mm;box-shadow:0 4px 18px rgba(0,0,0,.15);font-family:"Times New Roman",Times,serif;font-size:11pt;line-height:1.3;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.hd{text-align:center;margin-bottom:5px}
+.hd .shop{font-size:.85em;font-weight:700;text-transform:uppercase}
+.hd h1{font-size:1.22em;text-transform:uppercase;line-height:1.2}
+.hd .sub{font-size:.9em;font-style:italic;font-weight:700;margin-top:1px}
+.info{margin-bottom:5px}
+.il{display:flex;align-items:baseline;margin-bottom:2px;gap:8px}
+.fp{display:flex;align-items:baseline;flex:1;min-width:0}
+.fl{font-weight:700;white-space:nowrap;margin-right:4px}
+.fb{flex:1;border-bottom:1.2px dotted #000;min-height:14px;padding:0 4px;font-weight:700;overflow-wrap:anywhere}
+.fb.s{flex:0 0 22mm;text-align:center}.fb.d{flex:0 0 36mm;text-align:center}
+.pol{flex:1}
+.pol p{margin-bottom:3px;text-align:justify}
+.pol .h{font-weight:700;text-transform:uppercase;margin-top:5px}
+.pol .b{font-weight:700}.pol u{text-decoration:underline}
+.pol .ind{margin-left:7mm}
+.pol .ar{display:block;text-align:center;margin:2px auto 3px}
+.pol table{margin:3px auto 6px;border-collapse:collapse;text-align:center}
+.pol td{border:1px solid #000;padding:1px 3px;font-size:.9em}
+.pol tr:first-child td{background:#ddd;font-size:1.05em}
+.pol .note{font-style:italic;margin-top:5px}
+.hot{display:flex;justify-content:center;margin-top:5px}
+.hot .dbk{position:relative;text-align:center;padding:3px 26px}
+.hot .dbk::before,.hot .dbk::after{content:"";position:absolute;top:0;bottom:0;width:11px;border:2.5px solid #000}
+.hot .dbk::before{left:0;border-right:none}
+.hot .dbk::after{right:0;border-left:none}
+.hot .dbk i{position:absolute;top:3px;bottom:3px;width:5px;border:1.5px solid #000}
+.hot .dbk i.l{left:5px;border-right:none}.hot .dbk i.r{right:5px;border-left:none}
+.hot .t{font-size:1.6em;font-weight:700;line-height:1.15}
+.hot .n{font-size:1.9em;font-weight:700;line-height:1.15}
+.ft{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:4px}
+.staff{font-size:.9em;font-weight:700;background:#f4f4f4;padding:3px 6px;border-left:3px solid #000;display:inline-block}
+.qr{display:flex;flex-direction:column;align-items:center}
+#qrcode{padding:3px;border:1px solid #000;background:#fff;line-height:0}
+.qr .lb{font-size:.7em;font-weight:700;margin-top:1px;text-align:center}
+.hidden{display:none!important}
+
+@media (max-width:900px){ body{padding:10px} .panel{position:static;width:100%} .a5{zoom:.62} }
+@media (max-width:420px){ .a5{zoom:.5} }
+@media print{
+  @page{size:A5 portrait;margin:0}
+  body{background:none;padding:0;display:block}
+  .panel{display:none!important}
+  .a5{zoom:1!important;width:148mm;height:209mm;box-shadow:none;padding:7mm 9mm;page-break-after:always}
+  .staff{background:none}
+  .pol tr:first-child td{background:#ddd!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <h2>🧾 Phiếu bảo hành A5</h2>
+
+  <div class="tpl">
+    <button type="button" id="tUsed" onclick="setTpl('used')">Hàng đã SD &amp; trưng bày</button>
+    <button type="button" id="tNew" onclick="setTpl('new')">Bảo hành đổi trả (mới)</button>
+  </div>
+
+  <div class="fg"><label for="inName">Họ tên khách hàng</label><input id="inName" placeholder="VD: Nguyễn Văn A" oninput="sync()"></div>
+  <div class="r2">
+    <div class="fg"><label for="inPhone">Số điện thoại</label><input id="inPhone" inputmode="tel" placeholder="0909xxxxxx" oninput="sync()"></div>
+    <div class="fg"><label for="inDate">Ngày mua</label><input id="inDate" type="date" onchange="sync()"></div>
+  </div>
+  <div class="fg" id="gProduct"><label for="inProduct">Tên sản phẩm / Model</label><input id="inProduct" placeholder="VD: Máy lọc nước Kangaroo KG10A3" oninput="sync()"></div>
+  <div class="r2">
+    <div class="fg"><label for="inPrice">Giá sản phẩm (đ)</label><input id="inPrice" inputmode="numeric" placeholder="5.500.000" oninput="fmtPrice()"></div>
+    <div class="fg"><label for="inMode">Thời hạn bảo hành</label>
+      <select id="inMode" onchange="sync()"><option value="m">Theo số tháng</option><option value="d">Chọn ngày hết hạn</option></select></div>
+  </div>
+  <div class="r2">
+    <div class="fg" id="gMonths"><label for="inMonths">Số tháng bảo hành</label><input id="inMonths" type="number" inputmode="numeric" min="0" placeholder="12" oninput="sync()"></div>
+    <div class="fg hidden" id="gExp"><label for="inExp">Bảo hành đến hết ngày</label><input id="inExp" type="date" onchange="sync()"></div>
+  </div>
+  <div class="fg"><label for="inAcc">Bảo hành phụ kiện (nếu có)</label><input id="inAcc" placeholder="VD: 6 tháng (remote, dây nguồn...)" oninput="sync()"></div>
+  <div class="fg"><label for="inInstall">Vật tư lắp đặt (nếu có)</label><input id="inInstall" placeholder="VD: ống đồng 3m, CB, dây cấp nước..." oninput="sync()"></div>
+
+  <details class="adv">
+    <summary>⚙️ Cửa hàng, tổng đài, QR Zalo (lưu trên máy)</summary>
+    <div class="fg"><label for="inShop">Tên cửa hàng / siêu thị (không bắt buộc)</label><input id="inShop" placeholder="VD: Điện Máy XANH ..." oninput="sync()"></div>
+    <div class="r2">
+      <div class="fg"><label for="inHot">Tổng đài bảo hành</label><input id="inHot" inputmode="tel" oninput="sync()"></div>
+      <div class="fg"><label for="inStaff">Nhân viên tư vấn</label><input id="inStaff" placeholder="Tên - SĐT/Zalo" oninput="sync()"></div>
+    </div>
+    <div class="fg"><label for="inQr">Link Zalo (tạo mã QR)</label><input id="inQr" inputmode="url" placeholder="https://zalo.me/..." oninput="sync()"></div>
+  </details>
+
+  <div class="btns">
+    <button type="button" class="btn reset" onclick="resetForm()">Xóa trắng</button>
+    <button type="button" class="btn print" onclick="window.print()">🖨️ In phiếu A5</button>
+  </div>
+</div>
+
+<div class="a5" id="sheet">
+  <div>
+    <div class="hd">
+      <div class="shop" id="oShop"></div>
+      <h1 id="oTitle"></h1>
+      <div class="sub" id="oSub"></div>
+    </div>
+    <div class="info" id="oInfo"></div>
+    <div class="pol" id="oPol"></div>
+  </div>
+  <div>
+    <div class="hot"><div class="dbk"><i class="l"></i><i class="r"></i><div class="t">Tổng Đài Bảo Hành</div><div class="n" id="oHot">&nbsp;</div></div></div>
+    <div class="ft">
+      <div class="staff" id="oStaff"></div>
+      <div class="qr" id="qrBox"><div id="qrcode"></div><div class="lb">Quét mã Zalo</div></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+var DEFAULT_HOT = '1900232465';
+var tpl = 'used', $ = function (i) { return document.getElementById(i); };
+function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function pad(n) { return String(n).padStart(2, '0'); }
+function dmy(iso) { if (!iso) return ''; var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+function addMonths(iso, m) { var d = new Date(iso + 'T00:00:00'), day = d.getDate(); d.setMonth(d.getMonth() + m); if (d.getDate() < day) d.setDate(0); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function fmtPrice() { var v = $('inPrice').value.replace(/\D/g, ''); $('inPrice').value = v ? Number(v).toLocaleString('vi-VN') : ''; sync(); }
+function today() { var n = new Date(); return n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()); }
+
+// Mũi tên có chữ (BẢO HÀNH / HOÀN TIỀN)
+function arrow(txt) {
+  return '<svg class="ar" width="150" height="46" viewBox="0 0 150 46"><polygon points="45,2 105,2 105,20 148,20 75,44 2,20 45,20" fill="#ddd" stroke="#000" stroke-width="1.2"/>' +
+    '<text x="75" y="14" text-anchor="middle" font-size="10" font-weight="700" font-family="Times New Roman,serif">' + txt + '</text></svg>';
+}
+
+// ===== Chính sách (nội dung chính thức theo mẫu của công ty) =====
+var TPL = {
+  used: {
+    title: 'CHÍNH SÁCH BẢO HÀNH<br>HÀNG ĐÃ SỬ DỤNG &amp; TRƯNG BÀY BỎ MẪU',
+    sub: '(ÁP DỤNG TỪ 10.04.2024)',
+    showProduct: false,
+    body: function () {
+      return '' +
+        '<p class="h">♥ Sản phẩm lỗi 07 ngày đầu tiên</p>' +
+        '<p>- Hoàn tiền 100% nếu sản phẩm lỗi nhà sản xuất ( Có thông tin xác nhận từ hãng, Sản phẩm đổi trả phải giữ nguyên 100% hình dạng ban đầu và đủ điều kiện bảo hành của hãng</p>' +
+        '<p class="h">♥ Sản phẩm lỗi sau 07 ngày</p>' +
+        '<p>- Từ ngày thứ 8 đến ngày thứ 30: Phí trả hàng 10% giá trị hóa đơn cho sản phẩm lỗi (Sản phẩm KHÔNG lỗi không áp dụng).</p>' +
+        '<p class="h">♥ Sản phẩm lỗi sau 30 ngày</p>' +
+        '<p>- Không áp dụng đổi trả.</p>' +
+        '<p>- Áp dụng bảo hành hãng nếu sản phẩm còn thời gian bảo hành của hãng và đủ điều kiện bảo hành của hãng.</p>' +
+        '<p class="ind">➢ <span class="b"><u>Bảo hành tại nhà</u></span> Đối với tivi, loa kéo, loa thanh hãng, tủ lạnh, tủ đông, máy giặt, máy lạnh, máy tắm nước nóng, máy lọc nước, quạt điều hoà, bếp ga đôi…</p>' +
+        '<p class="ind">➢ <span class="b"><u>Gửi bảo hành trong vòng 15 ngày</u></span> Đối với các sản phẩm điện gia dụng như: nồi cơm điện, máy xay sinh tố, bình đun siêu tốc, lò vi sóng, lò nướng, nồi lẩu bếp điện, máy sấy tóc, bàn ủi,….</p>';
+    }
+  },
+  'new': {
+    title: 'CHÍNH SÁCH BẢO HÀNH ĐỔI TRẢ',
+    sub: '( ÁP DỤNG TỪ 01.03.2021 )',
+    showProduct: true,
+    body: function (mo, exp) {
+      return arrow('BẢO HÀNH') +
+        '<p>♥ <span class="b"><u>Tháng 1</u></span>: Nếu sản phẩm bị lỗi kỹ thuật ( nhà sản xuất). Có nhân viên đến kiểm tra và xác nhận lỗi.<br>Sẽ được đổi lại 1 sản phẩm mới cùng màu, cùng model ( hư gì đổi nấy) phụ kiện, thùng đi kèm xin phép được giữ lại.</p>' +
+        '<p>♥ <span class="b"><u>Tháng 2 → ' + (exp ? exp : (mo > 0 ? mo : '........')) + '</u>:</span> Nếu sản phẩm bị lỗi kỹ thuật (lỗi do nhà sản xuất): Sẽ được bảo hành gửi hãng sửa chữa miễn phí (sửa chữa tại nhà đối với ngành hàng điện máy như TV, Loa, Tủ Lạnh, Máy Lạnh, Máy Giặt..).</p>' +
+        arrow('HOÀN TIỀN') +
+        '<p class="b"><u>Nếu sản phẩm không bị lỗi hoặc lỗi. Khách muốn đổi sản phẩm khác hoặc trả sản phẩm:</u></p>' +
+        '<p class="ind">♥ <span class="b"><u>Tháng 1</u>: Sẽ phải chịu phí là 20% trong tháng đầu</span><br><span style="margin-left:22mm">(một ngày cũng tính là một tháng)</span></p>' +
+        '<p class="ind">♥ <span class="b"><u>Tháng 2 trở đi</u>:</span> Cộng thêm mỗi tháng 10% cụ thể:</p>' +
+        '<table><tr><td>T2</td><td>T3</td><td>T4</td><td>T5</td><td>T6</td><td>T7</td><td>T8</td></tr><tr><td>30%</td><td>40%</td><td>50%</td><td>60%</td><td>70%</td><td>80%</td><td>90%</td></tr></table>' +
+        '<p class="note">Sản phẩm bị lỗi do người sử dụng: Không áp dụng bảo hành, đổi trả.</p>' +
+        '<p>●● <u>Lưu ý</u>: Đối với hợp đồng trả góp KH chỉ được <u>huỷ hợp đồng</u> trong vòng 14 ngày đầu, sau 14 ngày bắt buộc <u>phải thanh lý</u> 100% số tiền góp còn nợ lại.</p>';
+    }
+  }
+};
+
+function setTpl(t) {
+  tpl = t; ls('bh_tpl', t);
+  $('tUsed').classList.toggle('on', t === 'used'); $('tNew').classList.toggle('on', t === 'new');
+  $('gProduct').classList.toggle('hidden', !TPL[t].showProduct);
+  sync();
+}
+function line(l, v, id) { return '<span class="fl">' + l + '</span><span class="fb" id="' + id + '">' + esc(v || '') + '</span>'; }
+function sync() {
+  var T = TPL[tpl], mode = $('inMode').value, mo = mode === 'm' ? (parseInt($('inMonths').value, 10) || 0) : 0;
+  var expIso = mode === 'd' ? $('inExp').value : ((mo > 0 && $('inDate').value) ? addMonths($('inDate').value, mo) : '');
+  var expTxt = mode === 'd' ? dmy(expIso) : '';
+  $('gMonths').classList.toggle('hidden', mode !== 'm'); $('gExp').classList.toggle('hidden', mode !== 'd');
+  $('oShop').textContent = $('inShop').value;
+  $('oTitle').innerHTML = T.title; $('oSub').textContent = T.sub;
+  var price = $('inPrice').value ? $('inPrice').value + ' đ' : '';
+  var h = '<div class="il"><div class="fp">' + line('Họ Tên:', $('inName').value, 'oName') + '</div></div>';
+  if (T.showProduct) {
+    h += '<div class="il"><div class="fp">' + line('Số Điện Thoại:', $('inPhone').value, 'oPhone') + '</div><div class="fp">' + line('Sản phẩm:', $('inProduct').value, 'oProduct') + '</div></div>';
+  } else {
+    h += '<div class="il"><div class="fp">' + line('Số Điện Thoại:', $('inPhone').value, 'oPhone') + '</div></div>';
+  }
+  h += '<div class="il"><div class="fp">' + line('Giá sản phẩm:', price, 'oPrice') + '</div><div class="fp">' + line('Ngày mua:', dmy($('inDate').value), 'oDate') + '</div></div>';
+  if (mode === 'd') h += '<div class="il"><div class="fp"><span class="fl">Sản phẩm được bảo hành đến hết ngày</span><span class="fb d">' + expTxt + '</span></div></div>';
+  else h += '<div class="il"><div class="fp"><span class="fl">Sản phẩm được bảo hành</span><span class="fb s">' + (mo > 0 ? mo : '') + '</span><span class="fl" style="margin-left:4px">tháng</span>' + (expIso ? '<span class="fl" style="margin-left:6px;font-weight:400;font-size:.82em">(đến hết ngày ' + dmy(expIso) + ')</span>' : '') + '</div></div>';
+  h += '<div class="il"><div class="fp">' + line('Bảo hành phụ kiện (nếu có):', $('inAcc').value, 'oAcc') + '</div></div>';
+  h += '<div class="il"><div class="fp">' + line('Vật tư lắp đặt (nếu có):', $('inInstall').value, 'oInst') + '</div></div>';
+  $('oInfo').innerHTML = h;
+  $('oPol').innerHTML = T.body(mo, expTxt);
+  $('oHot').textContent = $('inHot').value || DEFAULT_HOT;
+  var st = $('inStaff').value.trim(); $('oStaff').textContent = st; $('oStaff').classList.toggle('hidden', !st);
+  ['inShop', 'inHot', 'inStaff', 'inQr'].forEach(function (k) { ls('bh_' + k, $(k).value); });
+  drawQr(); autoFit();
+}
+function autoFit() {
+  var sh = $('sheet'), sz = 13.5; sh.style.fontSize = sz + 'pt';
+  while (sz > 8.5 && sh.scrollHeight > sh.clientHeight + 1) { sz -= 0.25; sh.style.fontSize = sz + 'pt'; }
+}
+var lastQr = null;
+function drawQr() {
+  var link = $('inQr').value.trim(), box = $('qrBox');
+  box.classList.toggle('hidden', !link);
+  if (!link || link === lastQr) return;
+  $('qrcode').innerHTML = '';
+  if (window.QRCode) { lastQr = link; try { new QRCode($('qrcode'), { text: link, width: 70, height: 70, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { } }
+  else { box.classList.add('hidden'); }
+}
+function resetForm() {
+  ['inName', 'inPhone', 'inProduct', 'inPrice', 'inMonths', 'inExp', 'inAcc', 'inInstall'].forEach(function (k) { $(k).value = ''; });
+  $('inDate').value = today(); sync();
+}
+// ===== Khởi tạo: nhận dữ liệu từ POS qua địa chỉ (?sp=&gia=&ten=&sdt=) =====
+(function () {
+  ['inShop', 'inHot', 'inStaff', 'inQr'].forEach(function (k) { var v = ls('bh_' + k); if (v) $(k).value = v; });
+  if (!$('inHot').value) $('inHot').value = DEFAULT_HOT;
+  var q = new URLSearchParams(location.search);
+  $('inDate').value = today();
+  if (q.get('sp')) $('inProduct').value = q.get('sp');
+  if (q.get('gia')) $('inPrice').value = Number(String(q.get('gia')).replace(/\D/g, '') || 0).toLocaleString('vi-VN');
+  if (q.get('ten')) $('inName').value = q.get('ten');
+  if (q.get('sdt')) $('inPhone').value = q.get('sdt');
+  setTpl(ls('bh_tpl') === 'new' ? 'new' : 'used');
+  window.addEventListener('load', function () { lastQr = null; drawQr(); });
+})();
+</script>
+</body>
+</html>
