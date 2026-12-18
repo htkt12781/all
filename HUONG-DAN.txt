@@ -1,0 +1,26 @@
+BILL + POS TREN VERCEL (bill-pos-merge.vercel.app) - GOI DAY DU
+Lỗi 404 khi bấm "Chụp Ảnh" là do gói cũ thiếu trang bill.html và thiếu API xử lý bill.
+Gói này đã có đủ: trang Chụp Ảnh (public/bill.html), POS (public/pos.html), trang chủ (public/index.html)
+và 4 API chạy trên Vercel (api/orders, api/scan, api/cron, api/line) + 2 lịch tự động (08:00 và 18:00 giờ VN).
+
+1) ĐƯA CODE LÊN
+   Giải nén, rồi upload TOÀN BỘ nội dung (thư mục api, lib, public và các file package.json, vercel.json)
+   vào repo GitHub đang nối với project bill-pos-merge, ở CÙNG cấp với thư mục public hiện có (gốc repo).
+   Ghi đè file trùng tên. Vercel tự deploy lại.
+   (Nếu repo của bạn để code trong một thư mục con, hãy upload vào đúng thư mục con đó.)
+
+2) KHÓA BÍ MẬT (Vercel > project bill-pos-merge > Settings > Environment Variables, tick Production)
+   APP_PASSCODE, GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY, ANTHROPIC_API_KEY,
+   LINE_CHANNEL_ACCESS_TOKEN, LINE_USER_ID, CRON_SECRET
+   Tùy chọn: SHEET_ID (mặc định là sheet cũ), CLAUDE_MODEL, LINE_CHANNEL_SECRET.
+   Sau khi thêm biến: Deployments > Redeploy (bắt buộc, biến chỉ có hiệu lực ở lần deploy sau).
+   Nếu project salesbill cũ còn tồn tại, copy giá trị từ đó. Nếu đã xóa, phải tạo lại khóa.
+
+3) KIỂM TRA
+   - https://bill-pos-merge.vercel.app/bill.html  phải mở được (không 404).
+   - Trang chủ > Cài đặt > nhập mã truy cập Sale Bill (= APP_PASSCODE).
+   - Chụp Ảnh > Báo cáo > "Kiểm tra cấu hình": tất cả có dấu tick và "Google Sheet: ok".
+   - Nếu mở trang bị đòi đăng nhập Vercel: Settings > Deployment Protection > tắt Vercel Authentication.
+
+4) LINE WEBHOOK (nếu dùng):  https://bill-pos-merge.vercel.app/api/line
+5) Chỉ để MỘT nơi chạy lịch LINE (Vercel hoặc Cloudflare) để khỏi nhận tin trùng.
