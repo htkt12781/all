@@ -75,6 +75,10 @@ details.adv .fg{margin-top:10px}
   .staff{background:none}
   .pol tr:first-child td{background:#ddd!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.crm-msg{margin:8px 0 0;padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.4}
+.crm-msg.ok{background:#e7f7ec;color:#14663a}.crm-msg.err{background:#fdecec;color:#a11d1d}.crm-msg.pend{background:#eef3ff;color:#254a99}
+.crm-msg button{margin-left:8px;border:1px solid currentColor;background:#fff;color:inherit;border-radius:6px;padding:2px 8px;font-size:12px}
+@media print{.crm-msg{display:none!important}}
 </style>
 </head>
 <body>
@@ -113,11 +117,13 @@ details.adv .fg{margin-top:10px}
       <div class="fg"><label for="inStaff">Nhân viên tư vấn</label><input id="inStaff" placeholder="Tên - SĐT/Zalo" oninput="sync()"></div>
     </div>
     <div class="fg"><label for="inQr">Link Zalo (tạo mã QR)</label><input id="inQr" inputmode="url" placeholder="https://zalo.me/..." oninput="sync()"></div>
+    <div class="fg"><label for="inApi">Link Web App (Google Sheet CRM)</label><input id="inApi" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" oninput="ls('bh_api',this.value.trim())"></div>
   </details>
 
+  <div id="crmMsg" class="crm-msg" style="display:none"></div>
   <div class="btns">
     <button type="button" class="btn reset" onclick="resetForm()">Xóa trắng</button>
-    <button type="button" class="btn print" onclick="window.print()">🖨️ In phiếu A5</button>
+    <button type="button" class="btn print" onclick="doPrint()">🖨️ In phiếu A5</button>
   </div>
 </div>
 
@@ -250,6 +256,7 @@ function resetForm() {
 (function () {
   ['inShop', 'inHot', 'inStaff', 'inQr'].forEach(function (k) { var v = ls('bh_' + k); if (v) $(k).value = v; });
   if (!$('inHot').value) $('inHot').value = DEFAULT_HOT;
+  $('inApi').value = ls('bh_api') || '';
   var q = new URLSearchParams(location.search);
   $('inDate').value = today();
   if (q.get('sp')) $('inProduct').value = q.get('sp');
@@ -259,6 +266,55 @@ function resetForm() {
   setTpl(ls('bh_tpl') === 'new' ? 'new' : 'used');
   window.addEventListener('load', function () { lastQr = null; drawQr(); });
 })();
+
+// ===== CRM: gửi khách hàng lên Google Sheet (tab "CRM") sau khi in =====
+var crmPending = null, crmSent = {};
+function crmApi() {
+  var u = ($('inApi').value || ls('bh_api') || '').trim();
+  if (!u) { try { u = (JSON.parse(localStorage.getItem('tv_cfg_v2') || '{}').apiUrl || '').trim(); } catch (e) { } }
+  return u;
+}
+function crmMsg(t, cls, retry) {
+  var m = $('crmMsg'); m.className = 'crm-msg ' + cls; m.style.display = 'block'; m.textContent = t;
+  if (retry) { var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Gửi lại'; b.onclick = function () { crmSend(crmPending); }; m.appendChild(b); }
+}
+function crmCollect() {
+  var mode = $('inMode').value, mo = mode === 'm' ? (parseInt($('inMonths').value, 10) || 0) : '';
+  var exp = mode === 'd' ? $('inExp').value : ((mo > 0 && $('inDate').value) ? addMonths($('inDate').value, mo) : '');
+  var d = {
+    action: 'crm', hoTen: $('inName').value.trim(), sdt: $('inPhone').value.trim(), sanPham: tpl === 'new' ? $('inProduct').value.trim() : '',
+    giaBan: Number($('inPrice').value.replace(/\D/g, '')) || 0, ngayMua: dmy($('inDate').value), soThang: mo,
+    ngayHetHan: dmy(exp), mauPhieu: tpl === 'new' ? 'Bảo hành đổi trả (mới)' : 'Hàng đã SD & trưng bày',
+    phuKien: $('inAcc').value.trim(), vatTu: $('inInstall').value.trim(), nhanVien: $('inStaff').value.trim(), cuaHang: $('inShop').value.trim()
+  };
+  d.maPhieu = 'BH' + Date.now().toString(36).toUpperCase();
+  return d;
+}
+function crmSig(d) { return [d.hoTen, d.sdt, d.sanPham, d.giaBan, d.ngayMua, d.soThang, d.ngayHetHan, d.mauPhieu].join('|'); }
+async function crmSend(d) {
+  var url = crmApi();
+  if (!d) return;
+  if (!url) { crmMsg('Chưa lưu CRM: dán Link Web App trong ⚙️ chi tiết (hoặc cài đặt POS).', 'err'); return; }
+  crmMsg('Đang lưu CRM...', 'pend');
+  try {
+    var r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
+    var t = await r.text();
+    if (!r.ok || t.trim().charAt(0) === '<' || !/"status"\s*:\s*"ok"/.test(t)) throw new Error('bad');
+    crmSent[crmSig(d)] = Date.now(); crmPending = null;
+    crmMsg('✓ Đã lưu khách vào sheet CRM (' + d.maPhieu + ')', 'ok');
+  } catch (e) { crmMsg('Lưu CRM thất bại, phiếu vẫn in bình thường.', 'err', true); }
+}
+function doPrint() {
+  if (!$('inName').value.trim() && !$('inPhone').value.trim()) { if (!confirm('Chưa nhập tên/SĐT khách, vẫn in? (sẽ không lưu CRM)')) return; crmPending = null; window.print(); return; }
+  crmPending = crmCollect();
+  window.print();
+}
+window.addEventListener('afterprint', function () {
+  var d = crmPending; if (!d) return;
+  var sig = crmSig(d);
+  if (crmSent[sig] && Date.now() - crmSent[sig] < 120000) { crmMsg('Phiếu này đã lưu CRM trước đó.', 'ok'); return; }
+  crmSend(d);
+});
 </script>
 </body>
 </html>
