@@ -299,10 +299,13 @@ async function crmSend(d) {
   try {
     var r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
     var t = await r.text();
-    if (!r.ok || t.trim().charAt(0) === '<' || !/"status"\s*:\s*"ok"/.test(t)) throw new Error('bad');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (t.trim().charAt(0) === '<') throw new Error('Link Web App sai hoặc chưa cấp quyền "Anyone"');
+    var jj = {}; try { jj = JSON.parse(t); } catch (e2) { }
+    if (jj.status !== 'ok') throw new Error(/Thiếu chi tiết đơn/.test(t) ? 'Apps Script chưa cập nhật Code.gs mới (cần Deploy → New version)' : (jj.message || 'Phản hồi không hợp lệ'));
     crmSent[crmSig(d)] = Date.now(); crmPending = null;
     crmMsg('✓ Đã lưu khách vào sheet CRM (' + d.maPhieu + ')', 'ok');
-  } catch (e) { crmMsg('Lưu CRM thất bại, phiếu vẫn in bình thường.', 'err', true); }
+  } catch (e) { crmMsg('Lưu CRM thất bại: ' + String(e && e.message || e).slice(0, 140) + ' — phiếu vẫn in bình thường.', 'err', true); }
 }
 function doPrint() {
   if (!$('inName').value.trim() && !$('inPhone').value.trim()) { if (!confirm('Chưa nhập tên/SĐT khách, vẫn in? (sẽ không lưu CRM)')) return; crmPending = null; window.print(); return; }
