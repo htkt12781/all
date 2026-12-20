@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hàng chờ in</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f6fa;color:#1c2536}
+.w{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:#5b6679;font-size:13px;margin-bottom:12px}
+.st{border-radius:14px;padding:16px;font-weight:700;font-size:18px;text-align:center;margin:10px 0}
+.st.ok{background:#e7f7ec;color:#14663a}.st.run{background:#eef3ff;color:#254a99}.st.err{background:#fdecec;color:#a11d1d}.st.off{background:#fff4e5;color:#8a5200}
+.card{background:#fff;border:1px solid #e3e8f1;border-radius:12px;padding:12px;margin:10px 0;font-size:14px}
+input{width:100%;padding:10px;border:1px solid #cdd5e3;border-radius:8px;font-size:14px}
+button{padding:10px 14px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font-weight:600;font-size:14px;margin-top:8px}
+ul{list-style:none;margin:6px 0 0;padding:0}li{padding:6px 0;border-bottom:1px solid #eef1f6;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+code{background:#eef1f6;padding:2px 6px;border-radius:6px;font-size:12px;word-break:break-all}
+#pf{position:fixed;left:-9999px;top:0;width:148mm;height:210mm;border:0;background:#fff}
+</style></head><body>
+<div class="w">
+  <h1>🖨️ Hàng chờ in phiếu bảo hành</h1>
+  <div class="sub">Để trang này mở trên máy tính ở quầy. Phiếu gửi từ điện thoại sẽ tự in ra máy in mặc định.</div>
+  <div id="st" class="st off">Chưa cấu hình</div>
+  <div class="card" id="cfg">
+    <label for="api" style="font-size:13px;font-weight:600">Link Web App (Apps Script, đuôi /exec)</label>
+    <input id="api" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec">
+    <button onclick="saveApi()">Lưu và bắt đầu</button>
+  </div>
+  <div class="card"><b>Để in không hiện hộp thoại</b>, mở trang này bằng shortcut Chrome có thêm cờ:<br>
+    <code>chrome.exe --kiosk-printing --app=<span id="me"></span></code><br>
+    <span style="color:#5b6679">Máy in mặc định phải là Brother, khổ giấy A5 hoặc để Chrome tự chọn theo phiếu.</span></div>
+  <div class="card"><b>Đã xử lý gần đây</b><ul id="log"><li style="color:#8a94a6">Chưa có phiếu nào</li></ul></div>
+</div>
+<iframe id="pf" title="in"></iframe>
+<script>
+var $ = function (i) { return document.getElementById(i); }, busy = false, polling = false, timer = null, wd = null, cur = null;
+function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { return ''; } }
+function api() { var u = ls('hi_api'); if (!u) { try { u = (JSON.parse(localStorage.getItem('tv_cfg_v2') || '{}').apiUrl || ''); } catch (e) { } } return String(u || '').trim(); }
+function setSt(t, c) { $('st').className = 'st ' + c; $('st').textContent = t; }
+function logAdd(txt, ok) {
+  var ul = $('log'); if (ul.firstChild && ul.firstChild.style && ul.firstChild.style.color) ul.innerHTML = '';
+  var li = document.createElement('li'); li.innerHTML = '<span></span><b style="color:' + (ok ? '#14663a' : '#a11d1d') + '">' + (ok ? '✓ đã in' : '✗ lỗi') + '</b>'; li.firstChild.textContent = new Date().toLocaleTimeString('vi-VN') + ' · ' + txt;
+  ul.insertBefore(li, ul.firstChild); while (ul.children.length > 8) ul.removeChild(ul.lastChild);
+}
+function saveApi() { ls('hi_api', $('api').value.trim()); start(); }
+async function post(body) {
+  var r = await fetch(api(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  return JSON.parse(await r.text());
+}
+async function poll() {
+  if (busy || polling) return;
+  polling = true;
+  try { await poll1(); } finally { polling = false; }
+}
+async function poll1() {
+  var u = api(); if (!u) { setSt('Chưa cấu hình link Web App', 'off'); return; }
+  try {
+    var r = await fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + 'action=pending&t=' + Date.now());
+    var j = JSON.parse(await r.text());
+    if (!j.jobs) throw new Error('Apps Script chưa cập nhật Code.gs mới');
+    if (!j.jobs.length) { setSt('✓ Sẵn sàng, đang chờ phiếu...', 'ok'); return; }
+    var job = j.jobs[0], c = await post({ action: 'printstate', id: job.id, state: 'DangIn' });
+    if (!c.claimed) return;        // máy khác đã nhận
+    runJob(job);
+  } catch (e) { setSt('Mất kết nối: ' + String(e.message || e).slice(0, 80), 'err'); }
+}
+function runJob(job) {
+  busy = true; cur = job;
+  var p = {}; try { p = JSON.parse(job.payload); } catch (e) { }
+  setSt('Đang in phiếu ' + (p.name || p.product || job.id) + '...', 'run');
+  $('pf').src = 'baohanh.html?autoprint=1&job=' + encodeURIComponent(job.payload);
+  clearTimeout(wd); wd = setTimeout(function () { finish(false, 'quá thời gian chờ'); }, 60000);
+}
+async function finish(ok, note) {
+  clearTimeout(wd); var job = cur; cur = null;
+  var p = {}; try { p = JSON.parse(job.payload); } catch (e) { }
+  logAdd((p.name || p.product || job.id) + (note ? ' (' + note + ')' : ''), ok);
+  try { await post({ action: 'printstate', id: job.id, state: ok ? 'DaIn' : 'Loi' }); } catch (e) { }
+  $('pf').src = 'about:blank'; busy = false; poll();
+}
+window.addEventListener('message', function (e) { if (e.data && e.data.bhPrinted && busy && cur) finish(true, ''); });
+function start() { clearInterval(timer); if (!api()) { setSt('Chưa cấu hình link Web App', 'off'); return; } $('cfg').style.display = api() && ls('hi_api') ? 'none' : ''; poll(); timer = setInterval(poll, 3000); }
+$('me').textContent = location.href.replace(/[?#].*$/, ''); $('api').value = ls('hi_api'); start();
+</script></body></html>
