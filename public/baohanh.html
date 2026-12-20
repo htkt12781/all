@@ -124,6 +124,7 @@ details.adv .fg{margin-top:10px}
   <div class="btns">
     <button type="button" class="btn reset" onclick="resetForm()">Xóa trắng</button>
     <button type="button" class="btn print" onclick="doPrint()">🖨️ In phiếu A5</button>
+    <button type="button" class="btn print" style="background:#0d7a4b" onclick="sendQueue()">📨 Gửi in máy quầy</button>
   </div>
 </div>
 
@@ -263,7 +264,19 @@ function resetForm() {
   if (q.get('gia')) $('inPrice').value = Number(String(q.get('gia')).replace(/\D/g, '') || 0).toLocaleString('vi-VN');
   if (q.get('ten')) $('inName').value = q.get('ten');
   if (q.get('sdt')) $('inPhone').value = q.get('sdt');
-  setTpl(ls('bh_tpl') === 'new' ? 'new' : 'used');
+  var job = null;
+  try { if (q.get('job')) job = JSON.parse(q.get('job')); } catch (e) { job = null; }
+  if (job) {
+    var map = { name: 'inName', phone: 'inPhone', date: 'inDate', product: 'inProduct', price: 'inPrice', mode: 'inMode', months: 'inMonths', exp: 'inExp', acc: 'inAcc', install: 'inInstall', shop: 'inShop', hot: 'inHot', staff: 'inStaff', qr: 'inQr' };
+    Object.keys(map).forEach(function (k) { if (job[k] != null) $(map[k]).value = job[k]; });
+    window.__job = job;
+  }
+  setTpl(job && job.tpl ? job.tpl : (q.get('from') === 'pos' && q.get('sp') ? 'new' : (ls('bh_tpl') === 'new' ? 'new' : 'used')));
+  if (q.get('autoprint') === '1') {
+    document.body.classList.add('remote-print');
+    window.addEventListener('afterprint', function () { try { parent.postMessage({ bhPrinted: true }, '*'); } catch (e) { } });
+    window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 900); });
+  }
   window.addEventListener('load', function () { lastQr = null; drawQr(); });
 })();
 
@@ -318,6 +331,25 @@ window.addEventListener('afterprint', function () {
   if (crmSent[sig] && Date.now() - crmSent[sig] < 120000) { crmMsg('Phiếu này đã lưu CRM trước đó.', 'ok'); return; }
   crmSend(d);
 });
+
+// ===== Gửi phiếu sang máy tính ở quầy để tự in (hàng chờ in) =====
+function jobCollect() {
+  var o = { tpl: tpl };
+  [['name', 'inName'], ['phone', 'inPhone'], ['date', 'inDate'], ['product', 'inProduct'], ['price', 'inPrice'], ['mode', 'inMode'], ['months', 'inMonths'], ['exp', 'inExp'], ['acc', 'inAcc'], ['install', 'inInstall'], ['shop', 'inShop'], ['hot', 'inHot'], ['staff', 'inStaff'], ['qr', 'inQr']].forEach(function (p) { o[p[0]] = $(p[1]).value; });
+  return o;
+}
+async function sendQueue() {
+  var url = crmApi();
+  if (!url) { crmMsg('Chưa gửi được: dán Link Web App trong ⚙️ chi tiết (hoặc cài đặt POS).', 'err'); return; }
+  crmMsg('Đang gửi phiếu sang máy quầy...', 'pend');
+  try {
+    var r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'printq', payload: JSON.stringify(jobCollect()) }) });
+    var t = await r.text(), jj = {}; try { jj = JSON.parse(t); } catch (e2) { }
+    if (jj.status !== 'ok') throw new Error(/Thiếu chi tiết đơn/.test(t) ? 'Apps Script chưa cập nhật Code.gs mới (cần Deploy → New version)' : (jj.message || 'Phản hồi không hợp lệ'));
+    crmMsg('✓ Đã gửi phiếu sang máy quầy, máy sẽ tự in trong vài giây.', 'ok');
+    if ($('inName').value.trim() || $('inPhone').value.trim()) { var d = crmCollect(); crmPending = d; var sig = crmSig(d); if (!crmSent[sig]) { await crmSend(d); crmMsg('✓ Đã gửi sang máy quầy và lưu CRM.', 'ok'); } }
+  } catch (e) { crmMsg('Gửi in thất bại: ' + String(e && e.message || e).slice(0, 140), 'err'); }
+}
 </script>
 </body>
 </html>
