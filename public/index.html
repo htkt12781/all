@@ -111,7 +111,7 @@ input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;pad
 var $=function(i){return document.getElementById(i)};
 function cfg(){try{return JSON.parse(localStorage.getItem('tv_cfg_v2')||'{}')}catch(e){return {}}}
 function pwd(){return cfg().password||'1234'}
-var APPS={bill:{t:'Chụp Ảnh',u:'/bill.html'},pos:{t:'POS',u:'/pos.html'},bh:{t:'In nhanh',u:'/baohanh.html?menu=1'},code:{t:'Code nhanh',u:'/pos.html?code=1'}};
+var APPS={bill:{t:'Chụp Ảnh',u:'/bill.html'},pos:{t:'POS',u:'/pos.html'},bh:{t:'In nhanh',u:'/baohanh.html?menu=1'},code:{t:'Code nhanh',u:'/codenhanh.html'}};
 var cur=null,afterUnlock=null;
 function setupDone(){try{return localStorage.getItem('tv_setup_done')==='1'}catch(e){return true}}
 function open(k,q){if(!setupDone()&&!/settings=1/.test(q||'')){openSettings();return}cur=k;$('vtitle').textContent=APPS[k].t;$('frame').src=APPS[k].u+(q||'');$('view').classList.add('on');try{history.replaceState(null,'','#'+k)}catch(e){}}
