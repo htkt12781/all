@@ -46,6 +46,20 @@
       </div>
     </div>
 
+    <div class="bg-white card-x border border-slate-100 p-3 mb-4 no-print">
+      <div class="flex gap-2">
+        <button onclick="toggleCodeNhanh()" id="btnCodeNhanh" class="flex-1 px-3 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">⚡ Code nhanh</button>
+        <button onclick="openQuickPrint()" class="flex-1 px-3 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">🖨️ In nhanh</button>
+      </div>
+      <div id="codeBox" class="hidden mt-3 space-y-2">
+        <div class="flex gap-2"><input id="cnQ" type="search" placeholder="Tìm tên dịch vụ / code (VD: vệ sinh máy lạnh)" oninput="cnRender()" class="flex-1 min-w-0 border border-slate-300 rounded-lg px-3 py-2 text-sm"><button onclick="cnLoad(true)" class="px-3 rounded-lg border border-slate-300 text-sm" title="Tải lại">↻</button></div>
+        <select id="cnType" onchange="cnRender()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"><option value="">Tất cả loại sản phẩm</option></select>
+        <details class="text-xs text-slate-500"><summary class="cursor-pointer">Cột dữ liệu (tự nhận, chỉnh nếu sai)</summary><div class="grid grid-cols-3 gap-2 mt-2"><label>Loại SP<select id="cnColType" onchange="cnMapSave()" class="w-full border rounded px-1 py-1"></select></label><label>Tên dịch vụ<select id="cnColName" onchange="cnMapSave()" class="w-full border rounded px-1 py-1"></select></label><label>Code<select id="cnColCode" onchange="cnMapSave()" class="w-full border rounded px-1 py-1"></select></label></div></details>
+        <div id="cnMsg" class="text-xs text-slate-500"></div>
+        <div id="cnList" class="space-y-2"></div>
+      </div>
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <!-- CỘT TRÁI: NHẬP THÔNG TIN SẢN PHẨM & DỊCH VỤ -->
       <div class="lg:col-span-7 space-y-4 no-print">
@@ -226,7 +240,7 @@
 
         <div class="print-card bg-white rounded-xl shadow-sm border border-slate-200 p-4 text-xs space-y-2">
           <div class="flex justify-between items-center gap-2"><h2 class="font-bold uppercase text-slate-500">THÔNG TIN TƯ VẤN</h2>
-            <div class="flex gap-2 no-print"><button onclick="openWarranty()" class="px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100 mr-1.5">🖨️ In nhanh</button><button onclick="clearCart()" class="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-600 text-xs font-semibold hover:bg-red-100">🗑 Xóa hết</button></div></div>
+            <div class="flex gap-2 no-print"><button onclick="openWarranty()" class="px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100 mr-1.5">🧾 Phiếu BH</button><button onclick="clearCart()" class="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-600 text-xs font-semibold hover:bg-red-100">🗑 Xóa hết</button></div></div>
           <div id="cartContainer" class="space-y-2"></div>
           <div class="no-print border-t pt-2 space-y-2"><div class="font-semibold text-slate-600" style="font-size:14.4px;line-height:1.3">Giảm combo (tính trên giá sau KM của máy):</div><select id="comboSelect" onchange="setCombo(Number(this.value))" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold text-slate-800 bg-white focus:outline-none focus:border-blue-500" style="font-size:14.4px"><option value="0">0%</option><option value="2">2%</option><option value="3">3%</option><option value="5">5%</option><option value="8">8%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option></select></div>
           <div class="flex justify-between gap-2 border-t pt-2"><span>Tổng tiền máy & DV thay lõi (sau giảm):</span><b id="sumBase">0 đ</b></div>
@@ -269,7 +283,7 @@
     <div class="bg-white rounded-xl p-5 max-w-md w-full max-h-full overflow-auto text-xs space-y-3">
       <div class="flex justify-between"><b>⚙️ CÀI ĐẶT KẾT NỐI GOOGLE SHEETS</b><button onclick="document.getElementById('settingsModal').classList.add('hidden')">✕</button></div>
       <div id="pwdGate" class="space-y-2"><label>Nhập mật khẩu quản trị:<input type="password" id="pwdInput" class="w-full border rounded px-2 py-1.5"></label><button onclick="unlockSettings()" class="bg-slate-800 text-white rounded px-3 py-1.5">Mở khóa</button></div>
-      <div id="settingsBody" class="hidden space-y-2"><div class="flex flex-wrap gap-2"><button type="button" onclick="document.getElementById('settingsModal').classList.add('hidden'); openMissingGroupsModal()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold px-3 py-1.5 rounded-lg">📋 Đối chiếu Nhóm hàng</button><button type="button" onclick="document.getElementById('settingsModal').classList.add('hidden'); syncFromGoogleSheet()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3 py-1.5 rounded-lg">↻ Đồng bộ</button></div><label class="block">Link Web App URL (Google Apps Script):<input type="text" id="cfgApiUrl" class="w-full border rounded px-2 py-1.5"></label><div class="border-t pt-2 space-y-2"><b>🔔 Thông báo LINE (khi in phiếu / biên bản)</b><label class="block">Channel access token:<input type="password" id="cfgLineToken" autocomplete="off" class="w-full border rounded px-2 py-1.5"></label><label class="block">User ID / Group ID nhận tin:<input type="text" id="cfgLineUser" autocomplete="off" class="w-full border rounded px-2 py-1.5" placeholder="Uxxxxxxxx..."></label><label class="flex items-center gap-2"><input type="checkbox" id="cfgLineOn"> Bật thông báo LINE</label><button type="button" onclick="testLine()" class="bg-green-600 text-white rounded px-3 py-1.5 text-xs font-semibold">Gửi tin thử</button> <span id="lineTestMsg" class="text-xs"></span></div><label class="block">Đổi mật khẩu mới:<input type="text" id="cfgNewPwd" class="w-full border rounded px-2 py-1.5"></label><div class="border-t pt-2 space-y-2"><b>Tỷ lệ giảm giá bảo hiểm (%)</b><div class="grid grid-cols-2 gap-2"><label>BH 1-1 Thợ ĐMX<input type="number" min="0" max="100" step="0.5" id="giam_BH11" class="w-full border rounded px-2 py-1.5"></label><label>BHMR Thợ ĐMX<input type="number" min="0" max="100" step="0.5" id="giam_BHMR" class="w-full border rounded px-2 py-1.5"></label><label>BH Rơi vỡ Thợ<input type="number" min="0" max="100" step="0.5" id="giam_BHRV" class="w-full border rounded px-2 py-1.5"></label><label>BHKV<input type="number" min="0" max="100" step="0.5" id="giam_BHKV" class="w-full border rounded px-2 py-1.5"></label><label>BV MH<input type="number" min="0" max="100" step="0.5" id="giam_BVMH" class="w-full border rounded px-2 py-1.5"></label><label>PVI BH 1-1<input type="number" min="0" max="100" step="0.5" id="giam_PVI11" class="w-full border rounded px-2 py-1.5"></label><label>PVI BH MR<input type="number" min="0" max="100" step="0.5" id="giam_PVIMR" class="w-full border rounded px-2 py-1.5"></label></div><p class="text-slate-400">0 = không giảm. Áp dụng cho các mục tính từ lúc lưu; mục đã thêm vào bảng cộng gộp giữ giá cũ.</p></div><button onclick="saveSettings()" class="bg-blue-600 text-white rounded px-3 py-1.5">Lưu cấu hình</button></div>
+      <div id="settingsBody" class="hidden space-y-2"><div class="flex flex-wrap gap-2"><button type="button" onclick="document.getElementById('settingsModal').classList.add('hidden'); openMissingGroupsModal()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold px-3 py-1.5 rounded-lg">📋 Đối chiếu Nhóm hàng</button><button type="button" onclick="document.getElementById('settingsModal').classList.add('hidden'); syncFromGoogleSheet()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3 py-1.5 rounded-lg">↻ Đồng bộ</button></div><label class="block">Link Web App URL (Google Apps Script):<input type="text" id="cfgApiUrl" class="w-full border rounded px-2 py-1.5"></label><div class="border-t pt-2 space-y-2"><b>🔔 Thông báo LINE (khi in phiếu / biên bản)</b><label class="block">Channel access token:<input type="password" id="cfgLineToken" autocomplete="off" class="w-full border rounded px-2 py-1.5"></label><label class="block">User ID / Group ID nhận tin:<input type="text" id="cfgLineUser" autocomplete="off" class="w-full border rounded px-2 py-1.5" placeholder="Uxxxxxxxx..."></label><label class="flex items-center gap-2"><input type="checkbox" id="cfgLineOn"> Bật thông báo LINE</label><button type="button" onclick="testLine()" class="bg-green-600 text-white rounded px-3 py-1.5 text-xs font-semibold">Gửi tin thử</button> <span id="lineTestMsg" class="text-xs"></span></div><label class="block">Link Google Sheet Code nhanh:<input type="text" id="cfgCodeSheet" class="w-full border rounded px-2 py-1.5" placeholder="https://docs.google.com/spreadsheets/d/.../edit?gid=..."></label><label class="block">Đổi mật khẩu mới:<input type="text" id="cfgNewPwd" class="w-full border rounded px-2 py-1.5"></label><div class="border-t pt-2 space-y-2"><b>Tỷ lệ giảm giá bảo hiểm (%)</b><div class="grid grid-cols-2 gap-2"><label>BH 1-1 Thợ ĐMX<input type="number" min="0" max="100" step="0.5" id="giam_BH11" class="w-full border rounded px-2 py-1.5"></label><label>BHMR Thợ ĐMX<input type="number" min="0" max="100" step="0.5" id="giam_BHMR" class="w-full border rounded px-2 py-1.5"></label><label>BH Rơi vỡ Thợ<input type="number" min="0" max="100" step="0.5" id="giam_BHRV" class="w-full border rounded px-2 py-1.5"></label><label>BHKV<input type="number" min="0" max="100" step="0.5" id="giam_BHKV" class="w-full border rounded px-2 py-1.5"></label><label>BV MH<input type="number" min="0" max="100" step="0.5" id="giam_BVMH" class="w-full border rounded px-2 py-1.5"></label><label>PVI BH 1-1<input type="number" min="0" max="100" step="0.5" id="giam_PVI11" class="w-full border rounded px-2 py-1.5"></label><label>PVI BH MR<input type="number" min="0" max="100" step="0.5" id="giam_PVIMR" class="w-full border rounded px-2 py-1.5"></label></div><p class="text-slate-400">0 = không giảm. Áp dụng cho các mục tính từ lúc lưu; mục đã thêm vào bảng cộng gộp giữ giá cũ.</p></div><button onclick="saveSettings()" class="bg-blue-600 text-white rounded px-3 py-1.5">Lưu cấu hình</button></div>
     </div>
   </div>
 
@@ -880,12 +894,14 @@ document.getElementById("pwdGate").classList.add("hidden");
 document.getElementById("settingsBody").classList.remove("hidden");
 document.getElementById("cfgApiUrl").value = cfg.apiUrl;
 document.getElementById("cfgNewPwd").value = cfg.password;
+document.getElementById("cfgCodeSheet").value = cfg.codeSheet || "";
 document.getElementById("cfgLineToken").value = cfg.lineToken || ""; document.getElementById("cfgLineUser").value = cfg.lineUser || ""; document.getElementById("cfgLineOn").checked = cfg.lineOn !== false;
 MA_BH.forEach(c => document.getElementById("giam_" + c).value = getGiam(c));
 }
 function saveSettings() {
 cfg.apiUrl = document.getElementById("cfgApiUrl").value.trim();
 cfg.password = document.getElementById("cfgNewPwd").value.trim() || "1234";
+cfg.codeSheet = document.getElementById("cfgCodeSheet").value.trim();
 cfg.lineToken = document.getElementById("cfgLineToken").value.trim(); cfg.lineUser = document.getElementById("cfgLineUser").value.trim(); cfg.lineOn = document.getElementById("cfgLineOn").checked;
 cfg.giam = Object.fromEntries(MA_BH.map(c => [c, Math.min(100, Math.max(0, Number(document.getElementById("giam_" + c).value) || 0))]));
 localStorage.setItem("tv_cfg_v2", JSON.stringify(cfg));
@@ -1117,9 +1133,84 @@ q.set("gia", String(Math.max(0, machineSum - giam)));
 q.set("n", String(list.length));
 q.set("from", "pos");
 }
-window.open("baohanh.html" + (list.length ? "?" + q.toString() : ""), "_blank");
+q.set("only", "bh");
+window.open("baohanh.html?" + q.toString(), "_blank");
 }
 
+
+function openQuickPrint() {
+let list = (typeof cartItems !== "undefined" && cartItems.length) ? cartItems : [];
+const q = new URLSearchParams(); q.set("menu", "1");
+if (list.length) q.set("bq", JSON.stringify(list.slice(0, 11).map(x => ({ ten: x.tenSP || "", gl: String(Math.round(Number(x.machinePrice) || 0)), sl: 1 }))));
+window.open("baohanh.html?" + q.toString(), "_blank");
+}
+
+/* ===== Code nhanh: tra cứu code dịch vụ từ Google Sheet ===== */
+const CN = { rows: [], head: [], loaded: false, map: null, busy: false };
+const CN_DEF_SHEET = "https://docs.google.com/spreadsheets/d/1UmpBbnEyKy71I8r1ymgbLlBZG4iJbv5V/edit?gid=1255206824";
+function cnN(s) { return pmhN(s); }
+function toggleCodeNhanh() {
+const b = document.getElementById("codeBox"); b.classList.toggle("hidden");
+if (!b.classList.contains("hidden")) { if (!CN.loaded) cnLoad(false); setTimeout(() => document.getElementById("cnQ").focus(), 50); }
+}
+async function cnLoad(force) {
+const msg = document.getElementById("cnMsg");
+if (!cfg.apiUrl) { msg.textContent = "Chưa có link Apps Script trong Cài đặt."; return; }
+if (CN.busy) return; CN.busy = true; msg.textContent = "Đang tải dữ liệu code...";
+try {
+const link = cfg.codeSheet || CN_DEF_SHEET, id = (link.match(/\/d\/([\w-]+)/) || [])[1] || "", gid = (link.match(/[?#&]gid=(\d+)/) || [])[1] || "";
+const u = cfg.apiUrl + (cfg.apiUrl.includes("?") ? "&" : "?") + "action=codes&sid=" + encodeURIComponent(id) + "&gid=" + encodeURIComponent(gid) + (force ? "&t=" + Date.now() : "");
+const r = await fetch(u); const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { throw new Error("Apps Script chưa cập nhật Code.gs mới (Deploy → New version)"); }
+if (j.status !== "ok") throw new Error(j.message || "Lỗi không rõ");
+cnParse(j.values || []);
+CN.loaded = true; msg.textContent = "Đã nạp " + CN.rows.length + " dòng · sheet \"" + (j.sheet || "") + "\"";
+} catch (e) { msg.textContent = "Lỗi: " + String(e.message || e).slice(0, 160); }
+CN.busy = false;
+}
+function cnParse(v) {
+let h = 0; for (let i = 0; i < Math.min(10, v.length); i++) { if (v[i].filter(x => String(x).trim()).length >= 2) { h = i; break; } }
+CN.head = v[h].map((x, i) => String(x).trim() || ("Cột " + (i + 1)));
+const body = v.slice(h + 1).filter(r => r.some(x => String(x).trim()));
+const hn = CN.head.map(cnN), find = re => hn.findIndex(x => re.test(x));
+let saved = null; try { saved = JSON.parse(localStorage.getItem("cn_map") || "null"); } catch (e) {}
+let ty = find(/loai|nganh|nhom|san pham|sp\b/), nm = find(/ten|dich vu|dv\b|noi dung|mo ta/), cd = find(/code|ma\b|ma /);
+if (cd < 0) cd = CN.head.length - 1; if (nm < 0) nm = cd === 0 ? 1 : 0; if (ty < 0 || ty === nm || ty === cd) ty = -1;
+CN.map = saved && saved.n === CN.head.length ? saved : { n: CN.head.length, ty, nm, cd };
+CN.rows = body;
+["cnColType", "cnColName", "cnColCode"].forEach(id => {
+const el = document.getElementById(id); el.innerHTML = (id === "cnColType" ? '<option value="-1">(không có)</option>' : "") + CN.head.map((x, i) => '<option value="' + i + '">' + x.replace(/</g, "&lt;") + "</option>").join("");
+});
+cnMapApply();
+}
+function cnMapApply() {
+document.getElementById("cnColType").value = CN.map.ty; document.getElementById("cnColName").value = CN.map.nm; document.getElementById("cnColCode").value = CN.map.cd;
+// điền xuống ô loại bị gộp/trống
+const t = CN.map.ty; if (t >= 0) { let last = ""; CN.rows.forEach(r => { if (String(r[t]).trim()) last = String(r[t]).trim(); else r[t] = last; }); }
+const types = t >= 0 ? [...new Set(CN.rows.map(r => String(r[t]).trim()).filter(Boolean))] : [];
+document.getElementById("cnType").innerHTML = '<option value="">Tất cả loại sản phẩm</option>' + types.map(x => '<option>' + x.replace(/</g, "&lt;") + "</option>").join("");
+cnRender();
+}
+function cnMapSave() {
+CN.map = { n: CN.head.length, ty: Number(document.getElementById("cnColType").value), nm: Number(document.getElementById("cnColName").value), cd: Number(document.getElementById("cnColCode").value) };
+try { localStorage.setItem("cn_map", JSON.stringify(CN.map)); } catch (e) {}
+cnMapApply();
+}
+function cnEsc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function cnRender() {
+const list = document.getElementById("cnList"); if (!CN.map) return;
+const qs = cnN(document.getElementById("cnQ").value).split(/\s+/).filter(Boolean), ty = document.getElementById("cnType").value, m = CN.map;
+const hit = CN.rows.filter(r => (!ty || String(r[m.ty]).trim() === ty) && qs.every(w => cnN(r.join(" ")).includes(w)));
+list.innerHTML = hit.slice(0, 60).map((r, i) => {
+const code = String(r[m.cd]).trim(), name = String(r[m.nm]).trim(), type = m.ty >= 0 ? String(r[m.ty]).trim() : "";
+return '<div class="border border-slate-200 rounded-xl p-2.5 bg-slate-50"><div class="text-[11px] text-indigo-600 font-semibold">' + cnEsc(type) + '</div><div class="text-sm font-semibold text-slate-800">' + cnEsc(name) + '</div><div class="flex items-center gap-2 mt-1.5"><code class="flex-1 min-w-0 break-all bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-base font-bold text-slate-900">' + cnEsc(code) + '</code><button data-code="' + cnEsc(code) + '" onclick="cnCopy(this)" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">Copy</button></div></div>';
+}).join("") || '<div class="text-xs text-slate-500">Không có kết quả.</div>';
+if (hit.length > 60) list.insertAdjacentHTML("beforeend", '<div class="text-xs text-slate-500">Còn ' + (hit.length - 60) + " kết quả nữa, gõ thêm từ khóa để lọc.</div>");
+}
+async function cnCopy(btn) {
+const t = btn.getAttribute("data-code"), old = btn.textContent;
+try { await navigator.clipboard.writeText(t); } catch (e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e2) {} ta.remove(); }
+btn.textContent = "✓ Đã copy"; setTimeout(() => btn.textContent = old, 1200);
+}
 /* ===== Dò PMH theo nhóm hàng + giá niêm yết (dữ liệu thời gian thực từ admintnb.com/pmh) ===== */
 const PMH = { data: null, err: "", t: 0, busy: false, timer: null, deb: null };
 const pmhN = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();

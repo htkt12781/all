@@ -64,8 +64,9 @@ function runJob(job) {
   busy = true; cur = job;
   var p = {}; try { p = JSON.parse(job.payload); } catch (e) { }
   setSt('Đang in phiếu ' + (p.name || p.product || job.id) + '...', 'run');
-  $('pf').src = 'baohanh.html?autoprint=1&job=' + encodeURIComponent(job.payload);
-  clearTimeout(wd); wd = setTimeout(function () { finish(false, 'quá thời gian chờ'); }, 60000);
+  try { localStorage.setItem('bh_api', api()); } catch (e) { }
+  logAdd((p.name || p.product || job.id) + ' (đang gửi tới máy in)', true);
+  location.href = 'baohanh.html?autoprint=1&back=hangin.html&jid=' + encodeURIComponent(job.id) + '&job=' + encodeURIComponent(job.payload);
 }
 async function finish(ok, note) {
   clearTimeout(wd); var job = cur; cur = null;
