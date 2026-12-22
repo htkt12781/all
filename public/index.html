@@ -55,7 +55,7 @@ input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;pad
     <button class="gear" id="gear" aria-label="Cài đặt">⚙️</button>
   </div>
   <div class="tiles">
-    <button class="tile" data-go="bill">
+    <button class="tile" data-go="bill" style="display:none">
       <span class="ic" style="background:var(--tealbg);color:var(--teal)"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
       <span><b>Chụp Ảnh</b><span class="d">Chụp bill, theo dõi đơn giao và hàng tặng</span></span>
     </button>
@@ -65,7 +65,11 @@ input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;pad
     </button>
     <button class="tile" data-go="bh">
       <span class="ic" style="background:var(--tealbg);color:var(--teal)"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
-      <span><b>Phiếu bảo hành</b><span class="d">In phiếu bảo hành A5 cho khách</span></span>
+      <span><b>In nhanh</b><span class="d">Biên bản nhận hàng A4, báo giá A4</span></span>
+    </button>
+    <button class="tile" data-go="code">
+      <span class="ic" style="background:var(--bluebg);color:var(--blue);font-size:30px;line-height:1">⚡</span>
+      <span><b>Code nhanh</b><span class="d">Tra code dịch vụ theo loại sản phẩm, bấm Copy</span></span>
     </button>
   </div>
 </div>
@@ -88,9 +92,8 @@ input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;pad
     </div>
     <div id="body" class="hidden">
       <h2>Cài đặt</h2>
-      <p class="sec-t">Chụp Ảnh (Sale Bill)</p>
-      <label for="pc">Mã truy cập Sale Bill</label>
-      <input id="pc" type="password" autocomplete="off">
+      <div style="display:none"><label for="pc">Mã truy cập Sale Bill</label>
+      <input id="pc" type="password" autocomplete="off"></div>
       <p class="sec-t">POS</p>
       <button class="btn sec" id="posSet">Mở cài đặt POS (Apps Script, giảm giá bảo hiểm, đồng bộ, đối chiếu)</button>
       <p class="sec-t">Bảo mật</p>
@@ -108,7 +111,7 @@ input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;pad
 var $=function(i){return document.getElementById(i)};
 function cfg(){try{return JSON.parse(localStorage.getItem('tv_cfg_v2')||'{}')}catch(e){return {}}}
 function pwd(){return cfg().password||'1234'}
-var APPS={bill:{t:'Chụp Ảnh',u:'/bill.html'},pos:{t:'POS',u:'/pos.html'},bh:{t:'Phiếu bảo hành',u:'/baohanh.html'}};
+var APPS={bill:{t:'Chụp Ảnh',u:'/bill.html'},pos:{t:'POS',u:'/pos.html'},bh:{t:'In nhanh',u:'/baohanh.html?menu=1'},code:{t:'Code nhanh',u:'/pos.html?code=1'}};
 var cur=null,afterUnlock=null;
 function setupDone(){try{return localStorage.getItem('tv_setup_done')==='1'}catch(e){return true}}
 function open(k,q){if(!setupDone()&&!/settings=1/.test(q||'')){openSettings();return}cur=k;$('vtitle').textContent=APPS[k].t;$('frame').src=APPS[k].u+(q||'');$('view').classList.add('on');try{history.replaceState(null,'','#'+k)}catch(e){}}

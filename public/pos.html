@@ -1107,6 +1107,7 @@ document.getElementById("firstRun").classList.toggle("hidden", done);
 return done;
 }
 if (!firstRunCheck()) setTimeout(openSettings, 100);
+try { if (new URLSearchParams(location.search).get("code") === "1") setTimeout(() => { const b = document.getElementById("codeBox"); if (b && b.classList.contains("hidden")) toggleCodeNhanh(); const c = document.getElementById("btnCodeNhanh"); if (c) c.scrollIntoView(); }, 400); } catch (e) {}
 
 
 async function testLine() {
