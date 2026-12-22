@@ -64,6 +64,20 @@ details.adv .fg{margin-top:10px}
 #qrcode{padding:3px;border:1px solid #000;background:#fff;line-height:0}
 .qr .lb{font-size:.7em;font-weight:700;margin-top:1px;text-align:center}
 .hidden{display:none!important}
+.bbmode #sheet{display:none}body:not(.bbmode) #sheetBB{display:none}
+.bbmode .bhOnly{display:none!important}body:not(.bbmode) .bbOnly{display:none!important}
+#sheetBB h1{font-size:1.5em;text-align:center;margin:5px 0 6px}
+#sheetBB .q{text-align:center;font-weight:700;line-height:1.3}
+#sheetBB .party{font-weight:700;margin:5px 0 2px;text-decoration:underline}
+#sheetBB .ck{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0}
+#sheetBB .ck>span{flex:1;min-width:45%}
+#sheetBB .bx{display:inline-block;width:3.2mm;height:3.2mm;border:1.2px solid #000;margin-right:2mm;vertical-align:-.5mm;text-align:center;line-height:3mm;font-size:.8em;font-weight:700}
+#sheetBB .sg{display:flex;justify-content:space-around;margin-top:8px;text-align:center;font-weight:700}
+#sheetBB .sg i{display:block;font-weight:400;font-size:.85em}
+#sheetBB .nt{font-size:.85em;font-weight:700;margin:1px 0}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1;padding:9px;border:1.5px solid #1d4ed8;background:#fff;color:#1d4ed8;border-radius:8px;font-weight:700;font-size:14px}
+.seg button.on{background:#1d4ed8;color:#fff}
 
 @media (max-width:900px){ body{padding:10px} .panel{position:static;width:100%} .a5{zoom:.62} }
 @media (max-width:420px){ .a5{zoom:.5} }
@@ -84,7 +98,9 @@ details.adv .fg{margin-top:10px}
 <body>
 
 <div class="panel">
-  <h2>🧾 Phiếu bảo hành A5</h2>
+  <h2>🖨️ In nhanh</h2>
+  <div class="seg"><button type="button" id="dBh" onclick="setDoc('bh')">🧾 Phiếu bảo hành</button><button type="button" id="dBb" onclick="setDoc('bb')">📦 Biên bản nhận hàng</button></div>
+<div class="bhOnly">
 
   <div class="tpl">
     <button type="button" id="tUsed" onclick="setTpl('used')">Hàng đã SD &amp; trưng bày</button>
@@ -106,9 +122,38 @@ details.adv .fg{margin-top:10px}
     <div class="fg" id="gMonths"><label for="inMonths">Số tháng bảo hành</label><input id="inMonths" type="number" inputmode="numeric" min="0" placeholder="12" oninput="sync()"></div>
     <div class="fg hidden" id="gExp"><label for="inExp">Bảo hành đến hết ngày</label><input id="inExp" type="date" onchange="sync()"></div>
   </div>
+  <div class="r2">
+    <div class="fg"><label for="inDelDate">Ngày giao hàng</label><input id="inDelDate" type="date" onchange="sync()"></div>
+    <div class="fg"><label for="inDelTime">Giờ giao</label><input id="inDelTime" type="time" onchange="sync()"></div>
+  </div>
   <div class="fg"><label for="inAcc">Bảo hành phụ kiện (nếu có)</label><input id="inAcc" placeholder="VD: 6 tháng (remote, dây nguồn...)" oninput="sync()"></div>
   <div class="fg"><label for="inInstall">Vật tư lắp đặt (nếu có)</label><input id="inInstall" placeholder="VD: ống đồng 3m, CB, dây cấp nước..." oninput="sync()"></div>
 
+</div>
+<div class="bbOnly">
+  <div class="r2">
+    <div class="fg"><label for="bbDate">Ngày lập</label><input id="bbDate" type="date" onchange="bbSync()"></div>
+    <div class="fg"><label for="bbHour">Giờ</label><input id="bbHour" type="time" onchange="bbSync()"></div>
+  </div>
+  <div class="fg"><b>BÊN A (bên giao)</b></div>
+  <div class="fg"><label for="bbAName">Đại diện</label><input id="bbAName" oninput="bbSync()"></div>
+  <div class="r2"><div class="fg"><label for="bbARole">Chức vụ</label><input id="bbARole" oninput="bbSync()"></div><div class="fg"><label for="bbACmnd">Số CMND/CCCD</label><input id="bbACmnd" inputmode="numeric" oninput="bbSync()"></div></div>
+  <div class="r2"><div class="fg"><label for="bbAXe">Số xe</label><input id="bbAXe" oninput="bbSync()"></div><div class="fg"><label for="bbAPhone">Số ĐT</label><input id="bbAPhone" inputmode="tel" oninput="bbSync()"></div></div>
+  <div class="fg"><b>BÊN B (bên nhận)</b> <small>(lưu trên máy)</small></div>
+  <div class="fg"><label for="bbBAddr">Địa chỉ</label><input id="bbBAddr" oninput="bbSync()"></div>
+  <div class="fg"><label for="bbBName">Đại diện</label><input id="bbBName" oninput="bbSync()"></div>
+  <div class="r2"><div class="fg"><label for="bbBRole">Chức vụ</label><input id="bbBRole" oninput="bbSync()"></div><div class="fg"><label for="bbBCmnd">Số CMND/CCCD</label><input id="bbBCmnd" inputmode="numeric" oninput="bbSync()"></div></div>
+  <div class="fg"><label for="bbBill">Số Bill (vận đơn)</label><input id="bbBill" oninput="bbSync()"></div>
+  <div class="r2"><div class="fg"><label for="bbKBill">Số kiện trên Bill</label><input id="bbKBill" inputmode="numeric" oninput="bbSync()"></div><div class="fg"><label for="bbKTT">Số kiện thực nhận</label><input id="bbKTT" inputmode="numeric" oninput="bbSync()"></div></div>
+  <div class="r2"><div class="fg"><label for="bbWBill">Trọng lượng Bill (kg)</label><input id="bbWBill" inputmode="decimal" oninput="bbSync()"></div><div class="fg"><label for="bbWTT">Trọng lượng thực (kg)</label><input id="bbWTT" inputmode="decimal" oninput="bbSync()"></div></div>
+  <div class="fg"><label>Tình trạng kiện hàng</label>
+    <label style="font-weight:400"><input type="checkbox" id="bbVo" onchange="bbSync()"> Bị vỡ, nứt, rách</label>
+    <label style="font-weight:400"><input type="checkbox" id="bbSeal" onchange="bbSync()"> Bị mất niêm phong</label>
+    <label style="font-weight:400"><input type="checkbox" id="bbBan" onchange="bbSync()"> Bị bẩn, ướt</label>
+    <label style="font-weight:400"><input type="checkbox" id="bbThieu" onchange="bbSync()"> Bị thiếu</label></div>
+  <div class="fg"><label for="bbVat">Hóa đơn VAT, chứng từ kèm theo</label><input id="bbVat" oninput="bbSync()"></div>
+  <div class="fg"><label for="bbDetail">Tình trạng chi tiết</label><textarea id="bbDetail" rows="3" oninput="bbSync()" style="width:100%;border:1px solid #bbb;border-radius:6px;padding:6px;font:inherit"></textarea></div>
+</div>
   <details class="adv">
     <summary>⚙️ Cửa hàng, tổng đài, QR Zalo (lưu trên máy)</summary>
     <div class="fg"><label for="inShop">Tên cửa hàng / siêu thị (không bắt buộc)</label><input id="inShop" placeholder="VD: Điện Máy XANH ..." oninput="sync()"></div>
@@ -116,14 +161,16 @@ details.adv .fg{margin-top:10px}
       <div class="fg"><label for="inHot">Tổng đài bảo hành</label><input id="inHot" inputmode="tel" oninput="sync()"></div>
       <div class="fg"><label for="inStaff">Nhân viên tư vấn</label><input id="inStaff" placeholder="Tên - SĐT/Zalo" oninput="sync()"></div>
     </div>
+    <div class="fg"><label for="inPaper">Khổ giấy máy in</label><select id="inPaper" onchange="ls('bh_paper',this.value);applyPaper()"><option value="a5">Giấy A5 (đúng khổ)</option><option value="a4fit">Giấy A4 – phóng phiếu vừa trọn trang A4</option><option value="a4top">Giấy A4 – phiếu A5 ở góc trên trái</option></select></div>
     <div class="fg"><label for="inQr">Link Zalo (tạo mã QR)</label><input id="inQr" inputmode="url" placeholder="https://zalo.me/..." oninput="sync()"></div>
     <div class="fg"><label for="inApi">Link Web App (Google Sheet CRM)</label><input id="inApi" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" oninput="ls('bh_api',this.value.trim())"></div>
   </details>
 
   <div id="crmMsg" class="crm-msg" style="display:none"></div>
+  <div id="lineMsg" class="crm-msg" style="display:none"></div>
   <div class="btns">
     <button type="button" class="btn reset" onclick="resetForm()">Xóa trắng</button>
-    <button type="button" class="btn print" onclick="doPrint()">🖨️ In phiếu A5</button>
+    <button type="button" class="btn print" onclick="doPrint()">🖨️ In A5</button>
     <button type="button" class="btn print" style="background:#0d7a4b" onclick="sendQueue()">📨 Gửi in máy quầy</button>
   </div>
 </div>
@@ -147,10 +194,15 @@ details.adv .fg{margin-top:10px}
   </div>
 </div>
 
+<div class="a5" id="sheetBB"><div id="bbOut"></div></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 var DEFAULT_HOT = '1900232465';
-var tpl = 'used', $ = function (i) { return document.getElementById(i); };
+var BBIDS = ['bbDate', 'bbHour', 'bbAName', 'bbARole', 'bbACmnd', 'bbAXe', 'bbAPhone', 'bbBAddr', 'bbBName', 'bbBRole', 'bbBCmnd', 'bbBill', 'bbKBill', 'bbKTT', 'bbWBill', 'bbWTT', 'bbVat', 'bbDetail'];
+var BBCK = ['bbVo', 'bbSeal', 'bbBan', 'bbThieu'], BBKEEP = ['bbBAddr', 'bbBName', 'bbBRole', 'bbBCmnd'];
+var linePending = null, lineSentAt = 0, lineLast = '';
+var tpl = 'used', doc = 'bh', $ = function (i) { return document.getElementById(i); };
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function pad(n) { return String(n).padStart(2, '0'); }
@@ -227,6 +279,8 @@ function sync() {
   h += '<div class="il"><div class="fp">' + line('Giá sản phẩm:', price, 'oPrice') + '</div><div class="fp">' + line('Ngày mua:', dmy($('inDate').value), 'oDate') + '</div></div>';
   if (mode === 'd') h += '<div class="il"><div class="fp"><span class="fl">Sản phẩm được bảo hành đến hết ngày</span><span class="fb d">' + expTxt + '</span></div></div>';
   else h += '<div class="il"><div class="fp"><span class="fl">Sản phẩm được bảo hành</span><span class="fb s">' + (mo > 0 ? mo : '') + '</span><span class="fl" style="margin-left:4px">tháng</span>' + (expIso ? '<span class="fl" style="margin-left:6px;font-weight:400;font-size:.82em">(đến hết ngày ' + dmy(expIso) + ')</span>' : '') + '</div></div>';
+  var dd = $('inDelDate').value, dt = $('inDelTime').value;
+  if (dd || dt) h += '<div class="il"><div class="fp"><span class="fl">Ngày giao:</span><span class="fb">' + (dt ? 'giờ ' + esc(dt) : '') + (dt && dd ? ', ' : '') + (dd ? 'ngày ' + dmy(dd) : '') + '</span></div></div>';
   h += '<div class="il"><div class="fp">' + line('Bảo hành phụ kiện (nếu có):', $('inAcc').value, 'oAcc') + '</div></div>';
   h += '<div class="il"><div class="fp">' + line('Vật tư lắp đặt (nếu có):', $('inInstall').value, 'oInst') + '</div></div>';
   $('oInfo').innerHTML = h;
@@ -237,7 +291,7 @@ function sync() {
   drawQr(); autoFit();
 }
 function autoFit() {
-  var sh = $('sheet'), sz = 13.5; sh.style.fontSize = sz + 'pt';
+  var sh = $(doc === 'bb' ? 'sheetBB' : 'sheet'), sz = 13.5; sh.style.fontSize = sz + 'pt';
   while (sz > 8.5 && sh.scrollHeight > sh.clientHeight + 1) { sz -= 0.25; sh.style.fontSize = sz + 'pt'; }
 }
 var lastQr = null;
@@ -250,6 +304,8 @@ function drawQr() {
   else { box.classList.add('hidden'); }
 }
 function resetForm() {
+  if (doc === 'bb') { BBIDS.forEach(function (k) { if (BBKEEP.indexOf(k) < 0) $(k).value = ''; }); BBCK.forEach(function (k) { $(k).checked = false; }); $('bbDate').value = today(); $('bbHour').value = nowHM(); bbSync(); return; }
+  $('inDelDate').value = ''; $('inDelTime').value = '';
   ['inName', 'inPhone', 'inProduct', 'inPrice', 'inMonths', 'inExp', 'inAcc', 'inInstall'].forEach(function (k) { $(k).value = ''; });
   $('inDate').value = today(); sync();
 }
@@ -270,12 +326,26 @@ function resetForm() {
     var map = { name: 'inName', phone: 'inPhone', date: 'inDate', product: 'inProduct', price: 'inPrice', mode: 'inMode', months: 'inMonths', exp: 'inExp', acc: 'inAcc', install: 'inInstall', shop: 'inShop', hot: 'inHot', staff: 'inStaff', qr: 'inQr' };
     Object.keys(map).forEach(function (k) { if (job[k] != null) $(map[k]).value = job[k]; });
     window.__job = job;
+    if (job.dd != null) $('inDelDate').value = job.dd; if (job.dt != null) $('inDelTime').value = job.dt;
+    if (job.bb) Object.keys(job.bb).forEach(function (k) { var e = $(k); if (!e) return; if (e.type === 'checkbox') e.checked = !!job.bb[k]; else e.value = job.bb[k]; });
   }
+  bbInit(job);
+  setDoc(job && job.doc ? job.doc : (q.get('doc') === 'bb' ? 'bb' : 'bh'), true);
   setTpl(job && job.tpl ? job.tpl : (q.get('from') === 'pos' && q.get('sp') ? 'new' : (ls('bh_tpl') === 'new' ? 'new' : 'used')));
+  if (job && job.paper) $('inPaper').value = job.paper; else $('inPaper').value = ls('bh_paper') || 'a5';
+  applyPaper();
   if (q.get('autoprint') === '1') {
     document.body.classList.add('remote-print');
-    window.addEventListener('afterprint', function () { try { parent.postMessage({ bhPrinted: true }, '*'); } catch (e) { } });
-    window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 900); });
+    var inFrame = window.parent !== window, finished = false;
+    var finishRemote = function () {
+      if (finished) return; finished = true;
+      if (inFrame) { try { parent.postMessage({ bhPrinted: true }, '*'); } catch (e) { } return; }
+      var jid = q.get('jid'), u = crmApi(), back = q.get('back') || 'hangin.html';
+      var go = function () { location.replace(back); };
+      if (jid && u) { fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'printstate', id: jid, state: 'DaIn' }) }).then(go, go); setTimeout(go, 5000); } else go();
+    };
+    window.addEventListener('afterprint', function () { setTimeout(finishRemote, 300); });
+    window.addEventListener('load', function () { setTimeout(function () { try { window.print(); } catch (e) { } setTimeout(finishRemote, 4000); }, 900); });
   }
   window.addEventListener('load', function () { lastQr = null; drawQr(); });
 })();
@@ -321,6 +391,8 @@ async function crmSend(d) {
   } catch (e) { crmMsg('Lưu CRM thất bại: ' + String(e && e.message || e).slice(0, 140) + ' — phiếu vẫn in bình thường.', 'err', true); }
 }
 function doPrint() {
+  if (doc === 'bb') { crmPending = null; linePending = lineText(); window.print(); return; }
+  linePending = lineText();
   if (!$('inName').value.trim() && !$('inPhone').value.trim()) { if (!confirm('Chưa nhập tên/SĐT khách, vẫn in? (sẽ không lưu CRM)')) return; crmPending = null; window.print(); return; }
   crmPending = crmCollect();
   window.print();
@@ -334,7 +406,7 @@ window.addEventListener('afterprint', function () {
 
 // ===== Gửi phiếu sang máy tính ở quầy để tự in (hàng chờ in) =====
 function jobCollect() {
-  var o = { tpl: tpl };
+  var o = { tpl: tpl, doc: doc, paper: $('inPaper').value, dd: $('inDelDate').value, dt: $('inDelTime').value, bb: bbVals() };
   [['name', 'inName'], ['phone', 'inPhone'], ['date', 'inDate'], ['product', 'inProduct'], ['price', 'inPrice'], ['mode', 'inMode'], ['months', 'inMonths'], ['exp', 'inExp'], ['acc', 'inAcc'], ['install', 'inInstall'], ['shop', 'inShop'], ['hot', 'inHot'], ['staff', 'inStaff'], ['qr', 'inQr']].forEach(function (p) { o[p[0]] = $(p[1]).value; });
   return o;
 }
@@ -347,9 +419,99 @@ async function sendQueue() {
     var t = await r.text(), jj = {}; try { jj = JSON.parse(t); } catch (e2) { }
     if (jj.status !== 'ok') throw new Error(/Thiếu chi tiết đơn/.test(t) ? 'Apps Script chưa cập nhật Code.gs mới (cần Deploy → New version)' : (jj.message || 'Phản hồi không hợp lệ'));
     crmMsg('✓ Đã gửi phiếu sang máy quầy, máy sẽ tự in trong vài giây.', 'ok');
-    if ($('inName').value.trim() || $('inPhone').value.trim()) { var d = crmCollect(); crmPending = d; var sig = crmSig(d); if (!crmSent[sig]) { await crmSend(d); crmMsg('✓ Đã gửi sang máy quầy và lưu CRM.', 'ok'); } }
+    lineNotify();
+    if (doc === 'bh' && ($('inName').value.trim() || $('inPhone').value.trim())) { var d = crmCollect(); crmPending = d; var sig = crmSig(d); if (!crmSent[sig]) { await crmSend(d); crmMsg('✓ Đã gửi sang máy quầy và lưu CRM.', 'ok'); } }
   } catch (e) { crmMsg('Gửi in thất bại: ' + String(e && e.message || e).slice(0, 140), 'err'); }
 }
+
+function applyPaper() {
+  var v = $('inPaper').value || 'a5', st = document.getElementById('pgStyle');
+  if (!st) { st = document.createElement('style'); st.id = 'pgStyle'; document.head.appendChild(st); }
+  var css = '@media print{@page{size:A5 portrait;margin:0}}';
+  if (v === 'a4fit') css = '@media print{@page{size:A4 portrait;margin:0}.a5{zoom:1.4142!important;transform-origin:top left}}';
+  else if (v === 'a4top') css = '@media print{@page{size:A4 portrait;margin:0}}';
+  st.textContent = css;
+}
+
+// ===== Biên bản nhận hàng =====
+function bbVals() { var o = {}; BBIDS.forEach(function (k) { o[k] = $(k).value; }); BBCK.forEach(function (k) { o[k] = $(k).checked; }); return o; }
+function nowHM() { var n = new Date(); return pad(n.getHours()) + ':' + pad(n.getMinutes()); }
+function bbInit(job) {
+  BBKEEP.forEach(function (k) { var v = ls('bh_' + k); if (v) $(k).value = v; });
+  if (!$('bbDate').value) $('bbDate').value = today();
+  if (!$('bbHour').value) $('bbHour').value = nowHM();
+}
+function bl(l, v, w) { return '<div class="il"><div class="fp"' + (w ? ' style="flex:' + w + '"' : '') + '><span class="fl">' + l + '</span><span class="fb">' + esc(v || '') + '</span></div></div>'; }
+function bl2(a, va, b, vb) { return '<div class="il"><div class="fp"><span class="fl">' + a + '</span><span class="fb">' + esc(va || '') + '</span></div><div class="fp"><span class="fl">' + b + '</span><span class="fb">' + esc(vb || '') + '</span></div></div>'; }
+function bx(on, t) { return '<span><span class="bx">' + (on ? '✓' : '') + '</span>' + t + '</span>'; }
+function bbSync() {
+  var d = $('bbDate').value, p = d ? d.split('-') : ['', '', ''], hm = ($('bbHour').value || '').split(':');
+  BBKEEP.forEach(function (k) { ls('bh_' + k, $(k).value); });
+  var h = '<div class="q">Cộng Hòa Xã Hội Chủ Nghĩa Việt Nam<br>Độc Lập - Tự Do - Hạnh Phúc</div><h1>BIÊN BẢN NHẬN HÀNG</h1>';
+  h += '<div class="il"><div class="fp"><span class="fl">Hôm nay lúc</span><span class="fb" style="flex:.4;text-align:center">' + esc(hm[0] || '') + '</span><span class="fl">h</span><span class="fb" style="flex:.4;text-align:center">' + esc(hm[1] || '') + '</span><span class="fl">Ngày</span><span class="fb" style="flex:.4;text-align:center">' + (p[2] || '') + '</span><span class="fl">tháng</span><span class="fb" style="flex:.4;text-align:center">' + (p[1] || '') + '</span><span class="fl">năm</span><span class="fb" style="flex:.6;text-align:center">' + (p[0] || '') + '</span><span class="fl">, Chúng tôi gồm:</span></div></div>';
+  h += '<div class="party">BÊN A: (Bên giao)</div>' + bl('Đại diện:', $('bbAName').value) + bl2('Chức vụ:', $('bbARole').value, 'Số CMND:', $('bbACmnd').value) + bl2('Số xe:', $('bbAXe').value, 'Số Đ.Thoại:', $('bbAPhone').value);
+  h += '<div class="party">BÊN B: (Bên nhận)</div>' + bl('Địa chỉ:', $('bbBAddr').value) + bl('Đại diện:', $('bbBName').value) + bl2('Chức vụ:', $('bbBRole').value, 'Số CMND:', $('bbBCmnd').value);
+  h += '<p style="margin:5px 0 2px">Chúng tôi cùng xác nhận tình trạng của lô hàng vận chuyển theo số Bill <b>' + esc($('bbBill').value) + '</b> chi tiết như sau:</p>';
+  h += bl2('Số lượng kiện ghi trên Bill:', $('bbKBill').value, 'Số kiện thực tế nhận:', $('bbKTT').value) + bl2('Trọng lượng trên Bill (kg):', $('bbWBill').value, 'Trọng lượng thực (kg):', $('bbWTT').value);
+  h += '<div class="nt" style="margin-top:3px">Tình trạng các kiện hàng:</div><div class="ck">' + bx($('bbVo').checked, 'Bị vỡ, nứt, rách') + bx($('bbSeal').checked, 'Bị mất niêm phong') + '</div><div class="ck">' + bx($('bbBan').checked, 'Bị bẩn, ướt') + bx($('bbThieu').checked, 'Bị thiếu') + '</div>';
+  h += bl('Các hóa đơn VAT, chứng từ kèm theo lô hàng:', $('bbVat').value);
+  h += '<div class="nt" style="margin-top:3px">Tình trạng chi tiết:</div>';
+  var det = $('bbDetail').value.split('\n'); if (det.length === 1 && !det[0]) det = [];
+  var n = Math.max(4, det.length); for (var i = 0; i < n; i++) h += '<div class="il"><div class="fp"><span class="fb">' + esc(det[i] || '') + '</span></div></div>';
+  h += '<p class="nt" style="margin-top:5px">Biên bản được lập thành 02 bản có giá trị như nhau.<br>Bên (B) lưu lại 01 bản photo giấy CMND của Bên (A).<br>Bên (B) sau khi lập Biên bản này phải thông tin cho NƠI GỬI và các bộ phận liên quan để phối hợp xử lý.</p>';
+  h += '<div class="sg"><div>BÊN A<i>(Ký và ghi rõ họ tên)</i><div style="height:14mm"></div></div><div>BÊN B<i>(Ký và ghi rõ họ tên)</i><div style="height:14mm"></div></div></div>';
+  $('bbOut').innerHTML = h; autoFit();
+}
+function setDoc(d, silent) {
+  doc = d; document.body.classList.toggle('bbmode', d === 'bb');
+  $('dBh').classList.toggle('on', d === 'bh'); $('dBb').classList.toggle('on', d === 'bb');
+  document.title = d === 'bb' ? 'Biên bản nhận hàng' : 'Phiếu bảo hành';
+  if (d === 'bb') bbSync(); else if (!silent) sync();
+}
+
+// ===== Thông báo LINE (cấu hình trong Cài đặt POS) =====
+
+function lineText() {
+  var now = new Date(), t = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ' ' + dmy(today()), shop = $('inShop').value.trim(), nv = $('inStaff').value.trim();
+  var L;
+  if (doc === 'bb') {
+    var v = bbVals(), bad = [v.bbVo && 'vỡ/nứt/rách', v.bbSeal && 'mất niêm phong', v.bbBan && 'bẩn/ướt', v.bbThieu && 'thiếu'].filter(Boolean);
+    L = ['📦 BIÊN BẢN NHẬN HÀNG', 'Bill: ' + (v.bbBill || '—'), 'Bên giao: ' + (v.bbAName || '—') + (v.bbAPhone ? ' (' + v.bbAPhone + ')' : ''), 'Bên nhận: ' + (v.bbBName || '—'),
+      'Kiện: ' + (v.bbKTT || '?') + '/' + (v.bbKBill || '?') + ' · ' + (v.bbWTT || '?') + '/' + (v.bbWBill || '?') + ' kg', 'Tình trạng: ' + (bad.length ? 'có ' + bad.join(', ') : 'bình thường')];
+    if (v.bbDetail.trim()) L.push('Chi tiết: ' + v.bbDetail.trim().slice(0, 300));
+  } else {
+    var mode = $('inMode').value, mo = parseInt($('inMonths').value, 10) || 0;
+    var bh = mode === 'd' ? 'đến hết ' + dmy($('inExp').value) : (mo ? mo + ' tháng' : '—');
+    var dd = $('inDelDate').value, dt = $('inDelTime').value;
+    L = ['🧾 IN PHIẾU BẢO HÀNH (' + (tpl === 'new' ? 'đổi trả mới' : 'hàng SD/trưng bày') + ')', 'Khách: ' + ($('inName').value.trim() || '—') + ($('inPhone').value.trim() ? ' · ' + $('inPhone').value.trim() : '')];
+    if ($('inProduct').value.trim()) L.push('SP: ' + $('inProduct').value.trim());
+    if ($('inPrice').value) L.push('Giá: ' + $('inPrice').value + ' đ');
+    L.push('Bảo hành: ' + bh);
+    if (dd || dt) L.push('Giao: ' + (dt ? 'giờ ' + dt : '') + (dt && dd ? ', ' : '') + (dd ? 'ngày ' + dmy(dd) : ''));
+  }
+  if (nv) L.push('NV: ' + nv); if (shop) L.push('CH: ' + shop);
+  L.push('🕒 ' + t);
+  return L.join('\n');
+}
+function lineMsg(t, cls) { var m = $('lineMsg'); m.className = 'crm-msg ' + cls; m.style.display = 'block'; m.textContent = t; }
+async function lineNotify(text) {
+  text = text || lineText();
+  var c = {}; try { c = JSON.parse(localStorage.getItem('tv_cfg_v2') || '{}'); } catch (e) { }
+  if (!c.lineToken || !c.lineUser || c.lineOn === false) return;
+  var url = crmApi(); if (!url) return;
+  try {
+    var r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'line', token: c.lineToken, to: c.lineUser, text: text }) });
+    var j = JSON.parse(await r.text());
+    if (j.status !== 'ok') throw new Error(j.message || 'Phản hồi không hợp lệ');
+    lineMsg('✓ Đã gửi thông báo LINE.', 'ok');
+  } catch (e) { lineMsg('Gửi LINE thất bại: ' + String(e && e.message || e).slice(0, 120), 'err'); }
+}
+window.addEventListener('afterprint', function () {
+  if (!linePending || new URLSearchParams(location.search).get('autoprint') === '1') return;
+  var t = linePending; linePending = null;
+  if (t === lineLast && Date.now() - lineSentAt < 15000) return; lineLast = t; lineSentAt = Date.now();
+  lineNotify(t);
+});
 </script>
 </body>
 </html>
