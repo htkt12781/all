@@ -100,6 +100,8 @@ body[data-doc=bh] .bhOnly,body[data-doc=bb] .bbOnly,body[data-doc=bq] .bqOnly{di
 #sheetBB .sg{display:flex;justify-content:space-around;margin-top:8px;text-align:center;font-weight:700}
 #sheetBB .sg i{display:block;font-weight:400;font-size:.85em}
 #sheetBB .nt{font-size:.85em;font-weight:700;margin:1px 0}
+.editing{outline:3px dashed #f59e0b;outline-offset:2px;cursor:text}
+@media print{.editing{outline:none!important}}
 .seg{display:flex;gap:6px;margin-bottom:10px}
 .seg button{flex:1;padding:9px;border:1.5px solid #1d4ed8;background:#fff;color:#1d4ed8;border-radius:8px;font-weight:700;font-size:14px}
 .seg button.on{background:#1d4ed8;color:#fff}
@@ -215,7 +217,8 @@ body[data-doc=bh] .bhOnly,body[data-doc=bb] .bbOnly,body[data-doc=bq] .bqOnly{di
   <div id="crmMsg" class="crm-msg" style="display:none"></div>
   <div id="lineMsg" class="crm-msg" style="display:none"></div>
   <div class="btns">
-    <button type="button" class="btn reset" onclick="resetForm()">Xóa trắng</button>
+    <button type="button" class="btn reset" id="btnManual" onclick="toggleManual()" style="display:none">✏️ Chỉnh thủ công trên giấy</button>
+  <button type="button" class="btn reset" onclick="resetForm()">Xóa trắng</button>
     <button type="button" class="btn print" id="btnPrint" onclick="doPrint()">🖨️ In A5</button>
     <button type="button" class="btn print" style="background:#0d7a4b" onclick="sendQueue()">📨 Gửi in máy quầy</button>
   </div>
@@ -506,6 +509,7 @@ function bl(l, v, w) { return '<div class="il"><div class="fp"' + (w ? ' style="
 function bl2(a, va, b, vb) { return '<div class="il"><div class="fp"><span class="fl">' + a + '</span><span class="fb">' + esc(va || '') + '</span></div><div class="fp"><span class="fl">' + b + '</span><span class="fb">' + esc(vb || '') + '</span></div></div>'; }
 function bx(on, t) { return '<span><span class="bx">' + (on ? '✓' : '') + '</span>' + t + '</span>'; }
 function bbSync() {
+  if (manual) return;
   var d = $('bbDate').value, p = d ? d.split('-') : ['', '', ''], hm = ($('bbHour').value || '').split(':');
   BBKEEP.forEach(function (k) { ls('bh_' + k, $(k).value); });
   var h = '<div style="position:relative"><img src="' + LOGO1 + '" style="position:absolute;left:0;top:0;height:13mm"><div class="q">Cộng Hòa Xã Hội Chủ Nghĩa Việt Nam<br>Độc Lập - Tự Do - Hạnh Phúc</div></div><h1>BIÊN BẢN NHẬN HÀNG</h1>';
@@ -523,7 +527,22 @@ function bbSync() {
   h += '<div class="sg"><div>BÊN A<i>(Ký và ghi rõ họ tên)</i><div style="height:32mm"></div></div><div>BÊN B<i>(Ký và ghi rõ họ tên)</i><div style="height:32mm"></div></div></div>';
   $('bbOut').innerHTML = h; autoFit();
 }
+var manual = false;
+function toggleManual() {
+  var sh = $(doc === 'bq' ? 'sheetBQ' : 'sheetBB');
+  if (!manual) {
+    manual = true; sh.contentEditable = 'true'; sh.classList.add('editing'); sh.focus();
+    $('btnManual').textContent = '✅ Xong chỉnh tay (quay lại nhập theo form)';
+  } else {
+    if (!confirm('Thoát chỉnh thủ công? Các chỉnh sửa tay trên giấy sẽ mất, nội dung quay về theo các ô nhập.')) return;
+    manual = false; sh.contentEditable = 'false'; sh.classList.remove('editing');
+    $('btnManual').textContent = '✏️ Chỉnh thủ công trên giấy';
+    if (doc === 'bq') bqSync(); else bbSync();
+  }
+}
 function setDoc(d, silent) {
+  if (manual) { manual = false; ['sheetBQ', 'sheetBB'].forEach(function (i) { $(i).contentEditable = 'false'; $(i).classList.remove('editing'); }); $('btnManual').textContent = '✏️ Chỉnh thủ công trên giấy'; }
+  $('btnManual').style.display = d === 'bh' ? 'none' : '';
   doc = d; document.body.setAttribute('data-doc', d);
   ['bh', 'bb', 'bq'].forEach(function (k) { $('d' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('on', k === d); });
   document.title = { bh: 'Phiếu bảo hành', bb: 'Biên bản nhận hàng', bq: 'Báo giá' }[d];
@@ -603,6 +622,7 @@ function bqAdd() { if (bqRows.length >= 11) { alert('Mẫu báo giá tối đa 1
 function bqDel(i) { bqRows.splice(i, 1); bqRender(); bqSync(); }
 function bqTotal() { return bqRows.reduce(function (t, r) { var p = num(r.gg) || num(r.gl); return t + (num(r.sl) || 0) * p; }, 0); }
 function bqSync() {
+  if (manual) return;
   BQKEEP.forEach(function (k) { ls('bh_' + k, $(k).value); });
   var h = '<div class="top"><div class="co"><b>' + esc($('bqCo').value) + '</b><div>Địa chỉ: ' + esc($('bqCoAddr').value) + '</div><div style="margin-top:6mm">Điện thoại: ' + esc($('bqCoTel').value) + '</div><div>Mã số thuế: ' + esc($('bqCoTax').value) + '</div></div>' +
     '<div class="lg"><img src="' + LOGO1 + '"><img src="' + LOGO2 + '"></div></div>';
