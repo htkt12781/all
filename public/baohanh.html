@@ -430,12 +430,13 @@ function crmCollect() {
     action: 'crm', hoTen: $('inName').value.trim(), sdt: $('inPhone').value.trim(), sanPham: tpl === 'new' ? $('inProduct').value.trim() : '',
     giaBan: Number($('inPrice').value.replace(/\D/g, '')) || 0, ngayMua: dmy($('inDate').value), soThang: mo,
     ngayHetHan: dmy(exp), mauPhieu: tpl === 'new' ? 'Bảo hành đổi trả (mới)' : 'Hàng đã SD & trưng bày',
-    phuKien: $('inAcc').value.trim(), vatTu: $('inInstall').value.trim(), nhanVien: $('inStaff').value.trim(), cuaHang: $('inShop').value.trim()
+    phuKien: $('inAcc').value.trim(), vatTu: $('inInstall').value.trim(), nhanVien: $('inStaff').value.trim(), cuaHang: $('inShop').value.trim(),
+    giaoLuc: $('inDelTime').value ? dmy($('inDelDate').value || today()) + ' ' + $('inDelTime').value : ''
   };
   d.maPhieu = 'BH' + Date.now().toString(36).toUpperCase();
   return d;
 }
-function crmSig(d) { return [d.hoTen, d.sdt, d.sanPham, d.giaBan, d.ngayMua, d.soThang, d.ngayHetHan, d.mauPhieu].join('|'); }
+function crmSig(d) { return [d.hoTen, d.sdt, d.sanPham, d.giaBan, d.ngayMua, d.soThang, d.ngayHetHan, d.mauPhieu, d.giaoLuc].join('|'); }
 async function crmSend(d) {
   var url = crmApi();
   if (!d) return;
