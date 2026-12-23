@@ -82,6 +82,10 @@
                   <option value="Gia dụng">Gia dụng</option>
                   <option value="Quạt điều hòa">Quạt điều hòa (QĐH)</option>
                 </optgroup>
+                <optgroup label="Nhóm Phụ kiện & SIM">
+                  <option value="Phụ kiện">Phụ kiện</option>
+                  <option value="Sim số">SIM số</option>
+                </optgroup>
               </select>
             </div>
             <div>
@@ -1219,6 +1223,8 @@ else if (nhom === "Máy giặt/Máy sấy/MRC") res.push({ g: /may giat/ });
 else if (nhom === "Máy lọc nước") res.push({ g: /may loc nuoc/ });
 else if (nhom === "Quạt điều hòa") res.push({ g: /gia dung/, i: /quat dieu hoa/ });
 else if (nhom === "Gia dụng") res.push({ g: /gia dung/, i: /dien gia dung/ });
+else if (nhom === "Phụ kiện") res.push({ g: /phu kien/ });
+else if (nhom === "Sim số") res.push({ g: /^sim/ });
 return res;
 }
 function pmhMatch(nhom, ten, price, data) {

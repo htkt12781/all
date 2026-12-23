@@ -10,15 +10,22 @@ body{font-family:Arial,Helvetica,sans-serif;background:#eef2f7;color:#0f172a;pad
 .wrap{max-width:720px;margin:0 auto}
 h1{font-size:20px;color:#3730a3;margin:4px 0 10px;display:flex;justify-content:space-between;align-items:center}
 h1 button{font-size:18px;background:none;border:none;cursor:pointer}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;padding:11px 6px;border:1.5px solid #4f46e5;background:#fff;color:#4f46e5;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}
+.tabs button.on{background:#4f46e5;color:#fff}
 .box{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 10px rgba(15,23,42,.08);margin-bottom:10px}
 input[type=search],select,input[type=text]{width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:16px;font-family:inherit;background:#fff}
 input:focus,select:focus{outline:none;border-color:#4f46e5;box-shadow:0 0 0 3px #e0e7ff}
-select{margin-top:8px}
+.sel2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.sel2 select{padding:9px;font-size:14px}
 .st{font-size:12px;color:#64748b;margin-top:8px;line-height:1.4}.st.err{color:#b91c1c}
 .it{border:1px solid #e2e8f0;border-radius:12px;padding:10px;background:#f8fafc;margin-top:8px}
-.it .t{font-size:11px;font-weight:700;color:#4f46e5}.it .n{font-size:15px;font-weight:700;margin:2px 0 6px}
+.it .h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.it .t{font-size:11px;font-weight:700;color:#4f46e5}.it .t i{font-style:normal;color:#64748b;font-weight:400}
+.it .p{font-size:13px;font-weight:700;color:#047857;white-space:nowrap}
+.it .n{font-size:15px;font-weight:700;margin:3px 0 4px}
 .it .x{font-size:12px;color:#475569;margin:0 0 3px;line-height:1.35}
-.it .r{display:flex;gap:8px;align-items:stretch}
+.it .off{display:inline-block;background:#fee2e2;color:#b91c1c;font-weight:700;border-radius:6px;padding:1px 6px;font-size:11px;margin-bottom:4px}
+.it .r{display:flex;gap:8px;align-items:stretch;margin-top:4px}
 .it code{flex:1;min-width:0;word-break:break-all;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 10px;font-size:17px;font-weight:700;font-family:Consolas,monospace}
 .it button{padding:0 16px;border:none;border-radius:10px;background:#4f46e5;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
 .it button.ok{background:#059669}
@@ -30,21 +37,23 @@ details{margin-top:8px;font-size:13px;color:#475569}summary{cursor:pointer;font-
 </head>
 <body>
 <div class="wrap">
-  <h1><span>⚡ Code nhanh</span><button id="gear" title="Cài đặt nguồn dữ liệu">⚙️</button></h1>
+  <h1><span>⚡ Code nhanh</span><button id="gear" title="Nguồn dữ liệu">⚙️</button></h1>
+  <div class="tabs"><button id="tdv" class="on">Code dịch vụ</button><button id="tbg">Code báo giá</button></div>
   <div class="box">
-    <input id="q" type="search" placeholder="Nhập loại sản phẩm / tên dịch vụ / code..." autocomplete="off" autofocus>
-    <select id="ty"><option value="">Tất cả loại sản phẩm</option></select>
-    <div class="st" id="st">Đang tải...</div>
+    <input id="q" type="search" placeholder="Nhập loại sản phẩm / tên dịch vụ / code..." autocomplete="off">
+    <div class="sel2"><select id="fs"><option value="">Tất cả bảng</option></select><select id="ty"><option value="">Tất cả loại / nhóm</option></select></div>
+    <div class="st" id="st"></div>
     <div id="set" class="hide">
-      <details open><summary>Nguồn dữ liệu</summary>
-        <label style="display:block;margin-top:6px">Link Google Sheet:<input id="lk" type="text" placeholder="https://docs.google.com/spreadsheets/d/.../edit?gid=..."></label>
+      <details open><summary>Nguồn dữ liệu của tab này</summary>
+        <label style="display:block;margin-top:6px">Link Google Sheet:<input id="lk" type="text"></label>
         <button class="btn" id="reload">↻ Tải lại từ Google Sheet</button>
         <label class="btn" for="fi" style="margin-top:6px">📂 Hoặc chọn file Excel / CSV từ máy (không cần mạng)</label>
         <input id="fi" type="file" accept=".xlsx,.xls,.csv" class="hide">
+        <button class="btn" id="reset" style="border-color:#94a3b8;color:#64748b">Dùng lại dữ liệu mặc định</button>
       </details>
       <details><summary>Cột dữ liệu (tự nhận, chỉnh nếu sai)</summary>
         <div class="g3"><select id="cT"></select><select id="cN"></select><select id="cC"></select></div>
-        <div class="st">Thứ tự: Loại SP · Tên dịch vụ · Code</div>
+        <div class="st">Thứ tự: Loại SP · Tên dịch vụ · Code (chọn theo tên cột)</div>
       </details>
     </div>
   </div>
@@ -54,89 +63,140 @@ details{margin-top:8px;font-size:13px;color:#475569}summary{cursor:pointer;font-
 <script>
 var $=function(i){return document.getElementById(i)};
 var DEF_API='https://script.google.com/macros/s/AKfycbzt6id01OqIbtelX27YEPcOdAYNdN2lS7FcPEM0uDcNalHZ1xOtGWSMDOTTTvCKx0uq/exec';
-var DEF_SHEET='https://docs.google.com/spreadsheets/d/1UmpBbnEyKy71I8r1ymgbLlBZG4iJbv5V/edit?gid=1255206824';
-var D={head:[],rows:[],map:null,src:''};
+/* Dữ liệu mặc định tab "Code dịch vụ" (chụp từ Google Sheet): [bảng, loại, tên, code, giá, ghi chú] */
+var DV_DEFAULT=[["Lắp đặt","Máy lạnh","Lắp đặt Máy lạnh dưới 2HP","4241411000307","450.000",""],["Lắp đặt","Máy lạnh","Lắp đặt Máy lạnh lớn hơn hoặc bằng 2HP","4241411000308","550.000","Tạm OFF DV"],["Lắp đặt","Máy lạnh","Lắp đặt Máy lạnh âm trần/tủ đứng","4241411000309","1.300.000","Tạm OFF DV"],["Lắp đặt","Máy giặt/sấy","Lắp đặt Máy giặt/sấy dưới 9kg","4241411000310","180.000",""],["Lắp đặt","Máy giặt/sấy","Lắp đặt Máy giặt/sấy lớn hơn hoặc bằng 9kg","4241411000311","220.000",""],["Lắp đặt","Máy giặt/sấy","Lắp đặt Máy rửa chén","4241411000010","220.000","Tạm OFF DV"],["Lắp đặt","Tủ lạnh/Tủ đông/tủ mát","Lắp đặt Tủ lạnh/Tủ đông/tủ mát dưới 150 lít","4241411000312","170.000","Tạm OFF DV"],["Lắp đặt","Tủ lạnh/Tủ đông/tủ mát","Lắp đặt Tủ lạnh/Tủ đông/tủ mát 151 - 299 lít","4241411000313","180.000","Tạm OFF DV"],["Lắp đặt","Tủ lạnh/Tủ đông/tủ mát","Lắp đặt Tủ lạnh/Tủ đông/tủ mát 300 - 400 lít","4241411000314","190.000","Tạm OFF DV"],["Lắp đặt","Tủ lạnh/Tủ đông/tủ mát","Lắp đặt Tủ lạnh/Tủ đông/tủ mát trên 400 lít","4241411000315","200.000","Tạm OFF DV"],["Lắp đặt","Tivi","Lắp đặt Tivi dưới 50 inch","4241411000316","150.000","Tạm OFF DV"],["Lắp đặt","Tivi","Lắp đặt Tivi từ 50 - dưới 65 inch","4241411000317","190.000",""],["Lắp đặt","Tivi","Lắp đặt Tivi từ 65 inch trở lên","4241411000318","200.000","Tạm OFF DV"],["Lắp đặt","Máy nước nóng","Lắp đặt Máy nước nóng trực tiếp","4241411000319","190.000",""],["Lắp đặt","Máy nước nóng","Lắp đặt Máy nước nóng gián tiếp","4241411000320","250.000",""],["Lắp đặt","Máy nước nóng","Lắp đặt Máy nước nóng năng lượng mặt trời ≤300 lít","4241411000321","950.000","Tạm OFF DV"],["Lắp đặt","Máy nước nóng","Lắp đặt Máy nước nóng năng lượng mặt trời >300 lít","4241411000322","1.100.000","Tạm OFF DV"],["Lắp đặt","Máy lọc nước","Lắp đặt Máy lọc nước","4241411000067","190.000",""],["Lắp đặt","Máy lọc nước","Lắp đặt Máy lọc nước điện giải","4241411000323","250.000","Tạm OFF DV"],["Lắp đặt","Camera","Lắp đặt Camera trong nhà","4241411000324","170.000",""],["Lắp đặt","Camera","Lắp đặt Camera ngoài trời","4241411000325","190.000",""],["Lắp đặt","Loa karaoke/Dàn máy","Lắp đặt Loa karaoke/Dàn máy","4241411000326","140.000","Tạm OFF DV"],["Lắp đặt","Loa karaoke/Dàn máy","Lắp đặt Loa điện","4241411000327","180.000","Tạm OFF DV"],["Lắp đặt","Gia dụng lắp đặt","Lắp đặt Bếp gas thường","4241411000328","120.000",""],["Lắp đặt","Gia dụng lắp đặt","Lắp đặt Bếp gas âm","4241411000329","150.000","Tạm OFF DV"],["Lắp đặt","Gia dụng lắp đặt","Lắp đặt Lò vi sóng/Quạt/Bếp điện","4241411000330","130.000","Tạm OFF DV"],["Lắp đặt","Gia dụng lắp đặt","Lắp đặt Quạt trần","4241411000331","240.000","Tạm OFF DV"],["Lắp đặt","Gia dụng lắp đặt","Lắp đặt Xe đạp người lớn","4241411000332","190.000","Tạm OFF DV"],["Lắp đặt","Gia dụng lắp đặt","Lắp đặt Ổn áp","4241411000333","190.000","Tạm OFF DV"],["Lắp đặt","Dịch Vụ","Khảo sát lắp đặt","4241411000001","120.000","Áp dụng cho tất cả các SP lắp đặt · off dv 12/11/2026"],["Lắp đặt","Dịch Vụ","DV tháo Máy lạnh treo tường","4241411000335","250.000","Tạm OFF DV"],["Lắp đặt","Dịch Vụ","DV Cắt đá","4241411000337","500.000",""],["Lắp đặt","Phụ kiện","Lắp đặt Khung treo 19-43 inch","4241411000338","140.000",""],["Lắp đặt","Phụ kiện","Lắp đặt Khung treo 43-65 inch","4241411000339","150.000",""],["Lắp đặt","Phụ kiện","Lắp đặt Khung treo 65-85 inch","4241411000340","180.000",""],["Lắp đặt","Phụ kiện","Lắp đặt Giá đỡ máy giặt","4241411000341","120.000",""],["Lắp đặt","Phụ kiện","Lắp đặt Giá đỡ máy lọc nước","4241411000342","120.000",""],["Lắp đặt","Điện gia dụng","Robot hút bụi lau nhà Roborock Saros 20 Auto (RRE0CPS+EWFD51HRR) Đen (Imei)","4844439000189","220.000","Dùng CP xử lý đơn hàng ghi nhận chi phí NH"],["Lắp đặt","Điện gia dụng","Robot hút bụi lau nhà Ecovacs T90 Pro Omni with Auto Refill And Drain (Imei)","4844439000203","220.000","Dùng CP xử lý đơn hàng ghi nhận chi phí NH"],["Lắp đặt","Điện gia dụng","Robot hút bụi lau nhà Ecovacs X11 Pro Omni with Auto Refill And Drain (Imei)","4844439000204","220.000","Dùng CP xử lý đơn hàng ghi nhận chi phí NH"],["Lắp đặt","Điện gia dụng","Robot hút bụi lau nhà thông minh Dreame X40 Master (imei)","4844439000205","220.000","Dùng CP xử lý đơn hàng ghi nhận chi phí NH"],["Lắp đặt","Điện gia dụng","Robot hút bụi lau nhà thông minh Dreame X60 Master (imei)","4844439000206","220.000","Dùng CP xử lý đơn hàng ghi nhận chi phí NH"],["Tháo + Lắp","","Dịch vụ tháo Máy lạnh treo tường","4241411000335","250.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp dàn nóng Treo Tường","4241411000003","380.000",""],["Tháo + Lắp","","Tháo + Lắp dàn lạnh Treo Tường","4241411000004","380.000",""],["Tháo + Lắp","","Tháo + Lắp Máy Lạnh Treo Tường","4241411000005","630.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo máy lạnh Âm Trần/Tủ Đứng","4241411000006","500.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp dàn nóng Âm Trần/Tủ Đứng","4241411000007","880.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp dàn lạnh Âm Trần/Tủ Đứng","4241411000008","880.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Máy Lạnh Âm Trần/Tủ Đứng","4241411000009","1.750.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Máy bơm nước","4241411000011","250.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Tivi + Khung Treo","4241411000012","320.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Máy Nước Nóng Trực Tiếp","4241411000013","250.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Máy Nước Nóng Gián Tiếp","4241411000014","320.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Máy Nước Nóng Năng Lượng Mặt Trời","4241411000016","1.500.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Máy Lọc Nước","4241411000017","250.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Bếp Gas/Quạt Treo","4241411000018","160.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Quạt Trần","4241411000019","380.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp hút mùi","4241411000042","320.000","Tạm OFF DV"],["Vệ sinh - Bảo dưỡng","Máy lạnh","Vệ sinh máy lạnh từ 1 HP-2.5 HP","4241412000773","200.000","KHÔNG TẠO CHUNG ĐƠN HÀNG DỊCH VỤ VỚI ĐƠN HÀNG VẬT LÝ \"DMX\""],["Vệ sinh - Bảo dưỡng","Máy lạnh","Vệ sinh máy lạnh âm trần","4241412000014","600.000","DỊCH VỤ VỆ SINH MÁY LẠNH BAO GỒM: Vệ sinh cục nóng & cục lạnh"],["Vệ sinh - Bảo dưỡng","Máy lạnh","Vệ sinh máy lạnh tủ đứng","4241412000082","600.000",""],["Vệ sinh - Bảo dưỡng","Máy giặt","Dịch Vụ Vệ Sinh Máy Giặt Cửa Trước","4241412000009","650.000","Áp dụng nếu máy giặt có chức năng sấy \"giặt sấy\""],["Vệ sinh - Bảo dưỡng","Máy giặt","Dịch Vụ Vệ Sinh Máy Giặt Cửa Trên","4241412000008","420.000",""],["Vệ sinh - Bảo dưỡng","Quạt","Vệ Sinh Quạt Điều Hòa/Hơi Nước","4241412000007","200.000","Có quy trình DV"],["Vệ sinh - Bảo dưỡng","Quạt","Vệ Sinh Quạt Đứng/ Treo","4241412000006","150.000",""],["Vệ sinh - Bảo dưỡng","Tủ lạnh","Vệ sinh Tủ lạnh ≤ 300 lít","4241412000853","275.000","Có quy trình DV"],["Vệ sinh - Bảo dưỡng","Tủ lạnh","Vệ sinh Tủ lạnh > 300 lít","4241412000854","350.000","Có quy trình DV"],["Vệ sinh - Bảo dưỡng","Tủ lạnh","Vệ sinh Tủ lạnh side-by-side","4241412000536","500.000",""],["Vệ sinh - Bảo dưỡng","Máy hút mùi/khói","Vệ sinh Máy hút mùi","4241412000855","350.000","Có quy trình DV"],["Vệ sinh - Bảo dưỡng","Máy sấy","Vệ sinh Máy sấy quần áo","4241412000856","420.000","Có quy trình DV"],["Vệ sinh - Bảo dưỡng","NLMT","Vệ sinh Bình nước nóng năng lượng mặt trời ≤ 300 lít","4241412000857","700.000","Có quy trình DV"],["Vệ sinh - Bảo dưỡng","NLMT","Vệ sinh Bình nước nóng năng lượng mặt trời > 300 lít","4241412000858","900.000","Có quy trình DV"],["Vệ sinh - Bảo dưỡng","Bình tắm nóng","Vệ sinh Bình nước nóng","4241412000859","250.000","Có quy trình DV"],["Vệ sinh - Bảo dưỡng","Máy lọc không khí","Vệ sinh Máy lọc không khí","4241412000867","250.000",""],["Vệ sinh - Bảo dưỡng","Bơm gas","Sạc gas R22 (Mono) máy lạnh từ 1 HP - 1.5 HP","4241412000092","700.000",""],["Vệ sinh - Bảo dưỡng","Bơm gas","Sạc gas R22 (Mono) máy lạnh từ 2 HP - 2.5 HP","4241412000093","850.000",""],["Vệ sinh - Bảo dưỡng","Bơm gas","Sạc gas R410 - R32 (Inverter) máy lạnh từ 1 HP - 1.5 HP","4241412000094","850.000",""],["Vệ sinh - Bảo dưỡng","Bơm gas","Sạc gas R410 - R32 (Inverter) máy lạnh từ 2 HP - 2.5 HP","4241412000095","1.150.000",""]];
+var TABS={
+  dv:{name:'Code dịch vụ',link:'https://docs.google.com/spreadsheets/d/1LF4J3JP-VZStqfQPER8GKB0IJM0h1qjXLise3XqEW_8/edit?gid=17247572',rows:null,tables:null},
+  bg:{name:'Code báo giá',link:'https://docs.google.com/spreadsheets/d/1c68wcCw2rI4ZywvoF59KSVKnG8PhQFpz/edit?gid=1114426686',rows:null,tables:null}
+};
+var cur='dv';
 function cfg(){try{return JSON.parse(localStorage.getItem('tv_cfg_v2')||'{}')}catch(e){return {}}}
 function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase()}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function status(t,err){var s=$('st');s.textContent=t;s.className='st'+(err?' err':'')}
-function link(){return lsGet('cn_link')||cfg().codeSheet||DEF_SHEET}
+function link(){return lsGet('cn2_link_'+cur)||TABS[cur].link}
 
-function parse(v,src){
-  v=v.filter(function(r){return r&&r.length});if(!v.length)throw new Error('Sheet trống');
-  var h=0;for(var i=0;i<Math.min(10,v.length);i++){if(v[i].filter(function(x){return String(x).trim()}).length>=2){h=i;break}}
-  var w=Math.max.apply(null,v.slice(h).map(function(r){return r.length}));
-  D.head=[];for(var c=0;c<w;c++)D.head.push(String(v[h][c]==null?'':v[h][c]).trim()||('Cột '+(c+1)));
-  D.rows=v.slice(h+1).map(function(r){var o=[];for(var c=0;c<w;c++)o.push(String(r[c]==null?'':r[c]).trim());return o}).filter(function(r){return r.some(Boolean)});
-  var hn=D.head.map(norm),f=function(re){return hn.findIndex(function(x){return re.test(x)})};
-  var ty=f(/loai|nganh|nhom|san pham|\bsp\b/),nm=f(/ten|dich vu|\bdv\b|noi dung|mo ta/),cd=f(/code|\bma\b/);
-  if(cd<0)cd=D.head.length-1;if(nm<0||nm===cd)nm=cd===0?1:0;if(ty===nm||ty===cd)ty=-1;
-  var sv=null;try{sv=JSON.parse(lsGet('cn_map')||'null')}catch(e){}
-  D.map=sv&&sv.n===D.head.length?sv:{n:D.head.length,ty:ty,nm:nm,cd:cd};D.src=src;
-  ['cT','cN','cC'].forEach(function(id,k){$(id).innerHTML=(k===0?'<option value="-1">(không có)</option>':'')+D.head.map(function(x,i){return '<option value="'+i+'">'+esc(x)+'</option>'}).join('')});
-  applyMap();
+/* ---- phân tích bảng thô -> dòng chuẩn {src,type,name,code,price,note,extra[]} ---- */
+function parseTable(v,src,ov){
+  v=(v||[]).map(function(r){return (r||[]).map(function(x){return x==null?'':String(x).trim()})});
+  var hi=-1,i;
+  for(i=0;i<Math.min(12,v.length);i++){var n=v[i].map(norm).join('|');if(/(^|\|)(ma|code)|ma dich vu|\bcode\b/.test(n)&&/ten/.test(n)){hi=i;break}}
+  if(hi<0)for(i=0;i<Math.min(12,v.length);i++){if(v[i].filter(Boolean).length>=3){hi=i;break}}
+  if(hi<0)return [];
+  var H=v[hi],hn=H.map(norm),f=function(re,ex){for(var k=0;k<hn.length;k++)if(re.test(hn[k])&&k!==ex)return k;return -1};
+  var byName=function(name){if(!name)return -1;return H.findIndex(function(x){return x===name})};
+  var cd=byName(ov&&ov.cd);if(cd<0)cd=f(/^(ma|code)|\bcode\b|ma dich vu/);
+  var nm=byName(ov&&ov.nm);if(nm<0)nm=f(/ten dich vu|ten san pham|^ten/,cd);if(nm<0)nm=f(/ten/,cd);
+  var ty=byName(ov&&ov.ty);if(ty<0)ty=f(/loai|nhom|nganh/,cd);
+  var pr=f(/gia/),nt=f(/ghi chu/),stt=f(/^stt/);
+  if(cd<0)cd=H.length-1;if(nm<0||nm===cd)nm=cd===0?1:0;
+  var out=[],last='';
+  for(i=hi+1;i<v.length;i++){
+    var r=v[i],code=(r[cd]||'').trim(),name=(r[nm]||'').trim();
+    if(!code&&!name)continue;if(!code||!/\d/.test(code))continue;
+    var type='';
+    if(ty>=0){if(r[ty])last=r[ty];type=last}
+    else if(stt>=0&&r[stt]&&!/^\d+$/.test(r[stt]))type=r[stt];
+    var note=[];if(nt>=0)for(var k=nt;k<r.length;k++)if(r[k])note.push(r[k]);
+    var extra=[];H.forEach(function(h,k){if([cd,nm,ty,pr,stt].indexOf(k)>=0||(nt>=0&&k>=nt))return;if(r[k])extra.push([h||('Cột '+(k+1)),r[k]])});
+    out.push({src:src,type:type,name:name,code:code,price:pr>=0?r[pr]:'',note:note.join(' · '),extra:extra});
+  }
+  return out;
 }
-function applyMap(){
-  $('cT').value=D.map.ty;$('cN').value=D.map.nm;$('cC').value=D.map.cd;
-  var t=D.map.ty;if(t>=0){var last='';D.rows.forEach(function(r){if(r[t])last=r[t];else r[t]=last})}
-  var types=[];if(t>=0)D.rows.forEach(function(r){if(r[t]&&types.indexOf(r[t])<0)types.push(r[t])});
-  var cur=$('ty').value;$('ty').innerHTML='<option value="">Tất cả loại sản phẩm</option>'+types.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');$('ty').value=cur;
+function setTables(tabk,tables){
+  TABS[tabk].tables=tables; TABS[tabk].rows=null;
+  if(tabk===cur)rebuild();
+}
+function buildRows(tabk){
+  var t=TABS[tabk],ov=null;try{ov=JSON.parse(lsGet('cn2_map_'+tabk)||'null')}catch(e){}
+  var rows=[];t.tables.forEach(function(tb){rows=rows.concat(parseTable(tb.values,tb.name,ov))});
+  t.rows=rows;
+}
+function headerNames(tabk){var s={},o=[];TABS[tabk].tables.forEach(function(tb){var v=tb.values||[];for(var i=0;i<Math.min(12,v.length);i++){var n=(v[i]||[]).map(norm).join('|');if(/ma|code/.test(n)&&/ten/.test(n)){v[i].forEach(function(h){h=String(h||'').trim();if(h&&!s[h]){s[h]=1;o.push(h)}});break}}});return o}
+
+function loadDefault(tabk){
+  if(tabk==='dv'){
+    TABS.dv.rows=DV_DEFAULT.map(function(r){return {src:r[0],type:r[1],name:r[2],code:r[3],price:r[4],note:r[5],extra:[]}});
+    TABS.dv.tables=null;TABS.dv.srcText='dữ liệu mặc định (chụp từ Google Sheet)';
+  }
+}
+function rebuild(){
+  var t=TABS[cur];if(t.tables&&!t.rows)buildRows(cur);
+  var rows=t.rows||[];
+  var srcs=[],types=[];rows.forEach(function(r){if(srcs.indexOf(r.src)<0)srcs.push(r.src);if(r.type&&types.indexOf(r.type)<0)types.push(r.type)});
+  var cs=$('fs').value,ct=$('ty').value;
+  $('fs').innerHTML='<option value="">Tất cả bảng</option>'+srcs.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');$('fs').value=srcs.indexOf(cs)>=0?cs:'';
+  $('ty').innerHTML='<option value="">Tất cả loại / nhóm</option>'+types.map(function(x){return '<option>'+esc(x)+'</option>'}).join('');$('ty').value=types.indexOf(ct)>=0?ct:'';
+  $('fs').parentNode.style.display=srcs.length>1?'':'none';
+  if(t.tables){var hs=headerNames(cur),ov={};try{ov=JSON.parse(lsGet('cn2_map_'+cur)||'{}')||{}}catch(e){}
+    var opt=function(sel){return '<option value="">'+(sel==='cT'?'(tự nhận)':'(tự nhận)')+'</option>'+hs.map(function(h){return '<option>'+esc(h)+'</option>'}).join('')};
+    $('cT').innerHTML=opt('cT');$('cN').innerHTML=opt('cN');$('cC').innerHTML=opt('cC');$('cT').value=ov.ty||'';$('cN').value=ov.nm||'';$('cC').value=ov.cd||'';}
   render();
 }
-['cT','cN','cC'].forEach(function(id){$(id).onchange=function(){D.map={n:D.head.length,ty:+$('cT').value,nm:+$('cN').value,cd:+$('cC').value};lsSet('cn_map',JSON.stringify(D.map));applyMap()}});
+['cT','cN','cC'].forEach(function(id){$(id).onchange=function(){lsSet('cn2_map_'+cur,JSON.stringify({ty:$('cT').value,nm:$('cN').value,cd:$('cC').value}));TABS[cur].rows=null;rebuild()}});
 function render(){
-  if(!D.map)return;var m=D.map,qs=norm($('q').value).split(/\s+/).filter(Boolean),ty=$('ty').value;
-  var hit=D.rows.filter(function(r){return (!ty||r[m.ty]===ty)&&qs.every(function(w){return norm(r.join(' ')).indexOf(w)>=0})});
+  var rows=TABS[cur].rows||[],qs=norm($('q').value).split(/\s+/).filter(Boolean),cs=$('fs').value,ct=$('ty').value;
+  var hit=rows.filter(function(r){return (!cs||r.src===cs)&&(!ct||r.type===ct)&&qs.every(function(w){return norm([r.type,r.src,r.name,r.code,r.price,r.note].join(' ')).indexOf(w)>=0})});
   $('list').innerHTML=hit.slice(0,80).map(function(r){
-    return '<div class="it">'+(m.ty>=0&&r[m.ty]?'<div class="t">'+esc(r[m.ty])+'</div>':'')+'<div class="n">'+esc(r[m.nm])+'</div>'+extra(r)+'<div class="r"><code>'+esc(r[m.cd])+'</code><button data-c="'+esc(r[m.cd])+'">Copy</button></div></div>';
+    var off=/off/i.test(r.note);
+    return '<div class="it"><div class="h"><div class="t">'+esc(r.type||r.src)+(r.type?' <i>· '+esc(r.src)+'</i>':'')+'</div>'+(r.price?'<div class="p">'+esc(r.price)+'</div>':'')+'</div><div class="n">'+esc(r.name)+'</div>'+
+      (off?'<div class="off">'+esc(r.note.match(/[^·]*off[^·]*/i)[0].trim())+'</div>':'')+(r.note&&!(off&&/^\s*(tạm\s*)?off[^·]*$/i.test(r.note))?'<div class="x">'+esc(r.note.replace(/\s*·?\s*(tạm\s*)?off[^·]*/i,'').trim()||'')+'</div>':'')+
+      r.extra.map(function(e){return '<div class="x"><b>'+esc(e[0])+':</b> '+esc(e[1])+'</div>'}).join('')+
+      '<div class="r"><code>'+esc(r.code)+'</code><button data-c="'+esc(r.code)+'">Copy</button></div></div>';
   }).join('')||'<div class="st">Không có kết quả.</div>';
   if(hit.length>80)$('list').insertAdjacentHTML('beforeend','<div class="st">Còn '+(hit.length-80)+' kết quả, gõ thêm từ khóa để lọc.</div>');
 }
-function extra(r){var m=D.map,o='';D.head.forEach(function(h,i){if(i===m.cd||i===m.nm||i===m.ty||!r[i])return;o+='<div class="x"><b>'+esc(h)+':</b> '+esc(r[i])+'</div>'});return o}
 $('list').onclick=function(e){var b=e.target.closest('button[data-c]');if(!b)return;var t=b.getAttribute('data-c');
   var done=function(){b.textContent='✓ Đã copy';b.className='ok';setTimeout(function(){b.textContent='Copy';b.className=''},1200)};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,function(){fb(t);done()});else{fb(t);done()}};
 function fb(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
-$('q').oninput=render;$('ty').onchange=render;
+$('q').oninput=render;$('fs').onchange=render;$('ty').onchange=render;
 
-function saveCache(v,s,n){try{localStorage.setItem('cn_data',JSON.stringify({t:Date.now(),v:v,s:s||'sheet',n:n||''}))}catch(e){}}
-async function fromSheet(){
+/* ---- lưu / nạp ---- */
+function saveCache(tabk,tables,s,n){try{localStorage.setItem('cn2_data_'+tabk,JSON.stringify({t:Date.now(),tables:tables,s:s,n:n}))}catch(e){}}
+function getCache(tabk){try{return JSON.parse(lsGet('cn2_data_'+tabk)||'null')}catch(e){return null}}
+async function fromSheet(tabk){
   var api=cfg().apiUrl||DEF_API,lk=link(),id=(lk.match(/\/d\/([\w-]+)/)||[])[1]||'',gid=(lk.match(/[?#&]gid=(\d+)/)||[])[1]||'';
-  var u=api+(api.indexOf('?')>=0?'&':'?')+'action=codes&sid='+encodeURIComponent(id)+'&gid='+encodeURIComponent(gid)+'&t='+Date.now();
+  var u=api+(api.indexOf('?')>=0?'&':'?')+'action=codes&all=1&sid='+encodeURIComponent(id)+'&gid='+encodeURIComponent(gid)+'&t='+Date.now();
   var r=await fetch(u),t=await r.text(),j;try{j=JSON.parse(t)}catch(e){throw new Error('Apps Script trả về trang lỗi (chưa cấp quyền hoặc chưa Deploy New version)')}
   if(j.status!=='ok')throw new Error(j.message||'Lỗi không rõ');
-  saveCache(j.values,'sheet','Google Sheet');parse(j.values,'Google Sheet "'+(j.sheet||'')+'"');
+  var tables=j.sheets?j.sheets.map(function(s){return {name:s.name,values:s.values}}):[{name:j.sheet||'Sheet',values:j.values}];
+  saveCache(tabk,tables,'sheet','Google Sheet');TABS[tabk].srcText='Google Sheet';return tables;
 }
-async function load(force){
-  var c=null;try{c=JSON.parse(lsGet('cn_data')||'null')}catch(e){}
-  if(c&&c.v&&!force){
-    parse(c.v,c.n||'bộ nhớ máy');
-    if(c.s==='file'){status('Đã nạp '+D.rows.length+' dòng từ '+(c.n||'file')+' (lưu trên máy). Muốn đổi dữ liệu: bấm ⚙️ → chọn file khác.');return}
-    status('Đã nạp '+D.rows.length+' dòng (lưu trên máy).');
-  }
-  try{await fromSheet();status('Đã nạp '+D.rows.length+' dòng từ '+D.src+'.')}
-  catch(e){
-    var msg=String(e&&e.message||e);
-    if(c&&c.v&&!force){status('Đã nạp '+D.rows.length+' dòng (lưu trên máy).')}
-    else{status('Không tải được từ Google Sheet: '+msg.slice(0,140)+'. Bấm ⚙️ rồi chọn file Excel/CSV từ máy để dùng ngay.',true);$('set').classList.remove('hide')}
-  }
+async function load(tabk,force){
+  var t=TABS[tabk],c=getCache(tabk);
+  if(c&&c.tables&&!force){t.tables=c.tables;t.rows=null;t.srcText=(c.n||'bộ nhớ máy')+' (lưu trên máy)';if(tabk===cur){rebuild();status('Đã nạp '+(t.rows||[]).length+' dòng từ '+t.srcText+'.')}if(c.s==='file')return}
+  else if(tabk==='dv'&&!force){loadDefault('dv');if(tabk===cur){rebuild();status('Đã nạp '+t.rows.length+' dòng từ '+t.srcText+'. Bấm ⚙️ để cập nhật từ Google Sheet hoặc chọn file.')}}
+  if(!force&&(c||tabk==='dv'))return; /* đã có dữ liệu: không tự gọi mạng, tránh báo lỗi */
+  try{var tb=await fromSheet(tabk);t.tables=tb;t.rows=null;if(tabk===cur){rebuild();status('Đã nạp '+t.rows.length+' dòng từ Google Sheet.')}}
+  catch(e){if(tabk===cur){status('Không tải được từ Google Sheet: '+String(e&&e.message||e).slice(0,140)+'. Bấm ⚙️ rồi chọn file Excel/CSV từ máy để dùng ngay.',true);$('set').classList.remove('hide');$('lk').value=link()}}
 }
+function switchTab(k){
+  cur=k;$('tdv').classList.toggle('on',k==='dv');$('tbg').classList.toggle('on',k==='bg');$('q').value='';$('fs').value='';$('ty').value='';$('lk').value=link();
+  var t=TABS[k];
+  if(t.rows||t.tables){rebuild();status('Đã nạp '+(t.rows||[]).length+' dòng từ '+(t.srcText||'bộ nhớ máy')+'.')}
+  else{$('list').innerHTML='';status('Đang tải...');load(k,false)}
+}
+$('tdv').onclick=function(){switchTab('dv')};$('tbg').onclick=function(){switchTab('bg')};
 $('gear').onclick=function(){$('set').classList.toggle('hide');$('lk').value=link()};
-$('lk').onchange=function(){lsSet('cn_link',$('lk').value.trim())};
-$('reload').onclick=function(){lsSet('cn_link',$('lk').value.trim());status('Đang tải...');load(true)};
+$('lk').onchange=function(){lsSet('cn2_link_'+cur,$('lk').value.trim())};
+$('reload').onclick=function(){lsSet('cn2_link_'+cur,$('lk').value.trim());status('Đang tải...');load(cur,true)};
+$('reset').onclick=function(){try{localStorage.removeItem('cn2_data_'+cur);localStorage.removeItem('cn2_map_'+cur)}catch(e){}TABS[cur].tables=null;TABS[cur].rows=null;if(cur==='dv'){loadDefault('dv');rebuild();status('Đã dùng lại dữ liệu mặc định.')}else{$('list').innerHTML='';status('Đã xóa dữ liệu đã lưu của tab này.')}};
 $('fi').onchange=function(){
-  var f=this.files&&this.files[0];if(!f)return;
+  var f=this.files&&this.files[0];if(!f)return;var k=cur;
   var rd=new FileReader();
   rd.onload=function(){try{
     if(!window.XLSX)throw new Error('Chưa nạp được thư viện đọc Excel (kiểm tra mạng)');
-    var wb=XLSX.read(rd.result,{type:'array'});var ws=wb.Sheets[wb.SheetNames[0]];
-    var v=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
-    saveCache(v,'file','file '+f.name);parse(v,'file '+f.name);status('Đã nạp '+D.rows.length+' dòng từ file '+f.name+' (lưu trên máy).');$('set').classList.add('hide')
+    var wb=XLSX.read(rd.result,{type:'array'}),hid={};
+    ((wb.Workbook&&wb.Workbook.Sheets)||[]).forEach(function(s){if(s.Hidden)hid[s.name]=1});
+    var tables=wb.SheetNames.filter(function(n){return !hid[n]}).map(function(n){return {name:n,values:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:false})}});
+    saveCache(k,tables,'file','file '+f.name);var t=TABS[k];t.tables=tables;t.rows=null;t.srcText='file '+f.name+' (lưu trên máy)';
+    if(k===cur){rebuild();status('Đã nạp '+t.rows.length+' dòng từ '+t.srcText+'.');$('set').classList.add('hide')}
   }catch(e){status('Không đọc được file: '+String(e.message||e).slice(0,120),true)}};
   rd.readAsArrayBuffer(f);this.value='';
 };
-load(false);
+switchTab('dv');
 </script>
 </body>
 </html>
