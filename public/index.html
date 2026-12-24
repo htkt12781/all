@@ -67,6 +67,10 @@ input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;pad
       <span class="ic" style="background:var(--tealbg);color:var(--teal)"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
       <span><b>In nhanh</b><span class="d">Biên bản nhận hàng A4, báo giá A4</span></span>
     </button>
+    <button class="tile" data-go="crm">
+      <span class="ic" style="background:var(--bluebg);color:var(--blue);font-size:30px;line-height:1">👥</span>
+      <span><b>CRM</b><span class="d">Tra cứu khách theo SĐT hoặc tên</span></span>
+    </button>
     <button class="tile" data-go="code">
       <span class="ic" style="background:var(--bluebg);color:var(--blue);font-size:30px;line-height:1">⚡</span>
       <span><b>Code nhanh</b><span class="d">Tra code dịch vụ theo loại sản phẩm, bấm Copy</span></span>
@@ -111,7 +115,7 @@ input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;pad
 var $=function(i){return document.getElementById(i)};
 function cfg(){try{return JSON.parse(localStorage.getItem('tv_cfg_v2')||'{}')}catch(e){return {}}}
 function pwd(){return cfg().password||'1234'}
-var APPS={bill:{t:'Chụp Ảnh',u:'/bill.html'},pos:{t:'POS',u:'/pos.html'},bh:{t:'In nhanh',u:'/baohanh.html?menu=1'},code:{t:'Code nhanh',u:'/codenhanh.html'}};
+var APPS={bill:{t:'Chụp Ảnh',u:'/bill.html'},pos:{t:'POS',u:'/pos.html'},bh:{t:'In nhanh',u:'/baohanh.html?menu=1'},code:{t:'Code nhanh',u:'/codenhanh.html'},crm:{t:'CRM',u:'/crm.html'}};
 var cur=null,afterUnlock=null;
 function setupDone(){try{return localStorage.getItem('tv_setup_done')==='1'}catch(e){return true}}
 function open(k,q){if(!setupDone()&&!/settings=1/.test(q||'')){openSettings();return}cur=k;$('vtitle').textContent=APPS[k].t;$('frame').src=APPS[k].u+(q||'');$('view').classList.add('on');try{history.replaceState(null,'','#'+k)}catch(e){}}

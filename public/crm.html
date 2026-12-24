@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRM khách hàng</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#eef2f7;color:#0f172a;padding:12px;padding-bottom:40px}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:20px;color:#0f766e;margin:4px 0 10px}
+.box{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 10px rgba(15,23,42,.08);margin-bottom:10px}
+input{width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:16px;font-family:inherit}
+input:focus{outline:none;border-color:#0f766e;box-shadow:0 0 0 3px #ccfbf1}
+.st{font-size:12px;color:#64748b;margin-top:8px;line-height:1.4}.st.err{color:#b91c1c}
+.cu{background:#fff;border-radius:14px;padding:12px;margin-top:10px;box-shadow:0 2px 10px rgba(15,23,42,.08);border-left:5px solid #0f766e}
+.cu.het{border-left-color:#dc2626}
+.hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.nm{font-size:16px;font-weight:700}.ph a{color:#0f766e;font-weight:700;text-decoration:none;font-size:14px}
+.sp{font-size:15px;font-weight:700;margin:6px 0 2px;color:#1e293b}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:6px;font-size:13px}
+.gr b{color:#64748b;font-weight:400;display:block;font-size:11px}
+.bd{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:4px}
+.ok{background:#d1fae5;color:#047857}.bad{background:#fee2e2;color:#b91c1c}.mo{background:#dbeafe;color:#1d4ed8}.tl{background:#fef3c7;color:#b45309}.gy{background:#e2e8f0;color:#475569}
+.ft{font-size:12px;color:#64748b;margin-top:6px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>👥 CRM khách hàng</h1>
+  <div class="box">
+    <input id="q" type="search" placeholder="Nhập số điện thoại hoặc tên khách (tối thiểu 3 ký tự)" autocomplete="off">
+    <div class="st" id="st">Nhập số điện thoại hoặc tên khách để tra cứu.</div>
+  </div>
+  <div id="list"></div>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var DEF_API='https://script.google.com/macros/s/AKfycbzt6id01OqIbtelX27YEPcOdAYNdN2lS7FcPEM0uDcNalHZ1xOtGWSMDOTTTvCKx0uq/exec';
+function cfg(){try{return JSON.parse(localStorage.getItem('tv_cfg_v2')||'{}')}catch(e){return {}}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function money(n){n=Number(n)||0;return n?n.toLocaleString('en-US')+' đ':'—'}
+function pd(s){var m=String(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]):null}
+function bh(r){
+  var d=pd(r.hetHan);if(!d)return {t:r.soThang?'BH '+r.soThang+' tháng':'Không có hạn',c:'gy',het:false};
+  var today=new Date();today.setHours(0,0,0,0);var left=Math.round((d-today)/86400000);
+  return left>=0?{t:'Còn hạn BH · '+left+' ngày',c:'ok',het:false}:{t:'Hết hạn BH · '+(-left)+' ngày',c:'bad',het:true};
+}
+function mauTag(m){m=String(m||'');return /trưng bày|đã sd|sử dụng/i.test(m)?'<span class="bd tl">Hàng trưng bày / đã SD</span>':'<span class="bd mo">Phiếu mới (đổi trả)</span>'}
+var seq=0,timer=null;
+async function find(){
+  var q=$('q').value.trim(),my=++seq;
+  if(q.length<3){$('list').innerHTML='';$('st').className='st';$('st').textContent='Nhập số điện thoại hoặc tên khách để tra cứu.';return}
+  $('st').className='st';$('st').textContent='Đang tìm...';
+  try{
+    var api=cfg().apiUrl||DEF_API,u=api+(api.indexOf('?')>=0?'&':'?')+'action=crmfind&q='+encodeURIComponent(q)+'&t='+Date.now();
+    var r=await fetch(u),t=await r.text(),j;try{j=JSON.parse(t)}catch(e){throw new Error('Apps Script trả về trang lỗi (chưa Deploy New version hoặc chưa cấp quyền)')}
+    if(my!==seq)return;
+    if(j.status!=='ok')throw new Error(j.message||'Lỗi không rõ');
+    render(j.rows||[]);
+  }catch(e){if(my!==seq)return;$('list').innerHTML='';$('st').className='st err';$('st').textContent='Lỗi: '+String(e.message||e).slice(0,160)}
+}
+function render(rows){
+  $('st').className='st';$('st').textContent=rows.length?('Tìm thấy '+rows.length+' phiếu (mới nhất trước)'+(rows.length>=40?' · chỉ hiện 40 phiếu mới nhất':'')):'Không tìm thấy khách phù hợp.';
+  $('list').innerHTML=rows.map(function(r){
+    var b=bh(r),tel=String(r.sdt||'').replace(/\D/g,'');
+    return '<div class="cu'+(b.het?' het':'')+'"><div class="hd"><div class="nm">'+esc(r.ten||'(chưa nhập tên)')+'</div><div class="ph">'+(tel?'<a href="tel:'+tel+'">📞 '+esc(r.sdt)+'</a>':'')+'</div></div>'+
+      '<div style="margin-top:4px"><span class="bd '+b.c+'">'+esc(b.t)+'</span>'+mauTag(r.mau)+(r.trangThai?'<span class="bd gy">'+esc(r.trangThai)+'</span>':'')+'</div>'+
+      '<div class="sp">'+esc(r.sp||'(không ghi sản phẩm)')+'</div>'+
+      '<div class="gr"><div><b>Giá bán</b>'+money(r.gia)+'</div><div><b>Ngày mua</b>'+esc(r.ngayMua||'—')+'</div><div><b>Hạn bảo hành</b>'+esc(r.hetHan||(r.soThang?r.soThang+' tháng':'—'))+'</div><div><b>Mẫu phiếu</b>'+esc(r.mau||'—')+'</div>'+(r.giaoLuc?'<div><b>Hẹn giao</b>'+esc(r.giaoLuc)+'</div>':'')+'</div>'+
+      (r.phuKien?'<div class="ft">Phụ kiện BH: '+esc(r.phuKien)+'</div>':'')+(r.vatTu?'<div class="ft">Vật tư lắp đặt: '+esc(r.vatTu)+'</div>':'')+
+      '<div class="ft">In phiếu: '+esc(r.thoiGian||'')+(r.nv?' · NV: '+esc(r.nv):'')+(r.ch?' · '+esc(r.ch):'')+(r.ma?' · Mã: '+esc(r.ma):'')+'</div></div>';
+  }).join('');
+}
+$('q').oninput=function(){clearTimeout(timer);timer=setTimeout(find,400)};
+$('q').focus();
+</script>
+</body>
+</html>
