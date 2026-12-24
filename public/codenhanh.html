@@ -24,6 +24,7 @@ input:focus,select:focus{outline:none;border-color:#4f46e5;box-shadow:0 0 0 3px 
 .it .p{font-size:13px;font-weight:700;color:#047857;white-space:nowrap}
 .it .n{font-size:15px;font-weight:700;margin:3px 0 4px}
 .it .x{font-size:12px;color:#475569;margin:0 0 3px;line-height:1.35}
+.it .tag{font-size:10px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}.it .tag.ex{background:#d1fae5;color:#047857}.it .tag.ap{background:#fef3c7;color:#b45309}
 .it .off{display:inline-block;background:#fee2e2;color:#b91c1c;font-weight:700;border-radius:6px;padding:1px 6px;font-size:11px;margin-bottom:4px}
 .it .r{display:flex;gap:8px;align-items:stretch;margin-top:4px}
 .it code{flex:1;min-width:0;word-break:break-all;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 10px;font-size:17px;font-weight:700;font-family:Consolas,monospace}
@@ -38,7 +39,7 @@ details{margin-top:8px;font-size:13px;color:#475569}summary{cursor:pointer;font-
 <body>
 <div class="wrap">
   <h1><span>⚡ Code nhanh</span><button id="gear" title="Nguồn dữ liệu">⚙️</button></h1>
-  <div class="tabs"><button id="tdv" class="on">Code dịch vụ</button><button id="tbg">Code báo giá</button></div>
+  <div class="tabs"><button id="tdv" class="on">Code dịch vụ</button><button id="tbg">Báo Giá Phụ Kiện</button></div>
   <div class="box">
     <input id="q" type="search" placeholder="Nhập loại sản phẩm / tên dịch vụ / code..." autocomplete="off">
     <div class="sel2"><select id="fs"><option value="">Tất cả bảng</option></select><select id="ty"><option value="">Tất cả loại / nhóm</option></select></div>
@@ -67,7 +68,7 @@ var DEF_API='https://script.google.com/macros/s/AKfycbzt6id01OqIbtelX27YEPcOdAYN
 var DV_DEFAULT=[["Lắp đặt","Máy lạnh","Lắp đặt Máy lạnh dưới 2HP","4241411000307","450.000",""],["Lắp đặt","Máy lạnh","Lắp đặt Máy lạnh lớn hơn hoặc bằng 2HP","4241411000308","550.000","Tạm OFF DV"],["Lắp đặt","Máy lạnh","Lắp đặt Máy lạnh âm trần/tủ đứng","4241411000309","1.300.000","Tạm OFF DV"],["Lắp đặt","Máy giặt/sấy","Lắp đặt Máy giặt/sấy dưới 9kg","4241411000310","180.000",""],["Lắp đặt","Máy giặt/sấy","Lắp đặt Máy giặt/sấy lớn hơn hoặc bằng 9kg","4241411000311","220.000",""],["Lắp đặt","Máy giặt/sấy","Lắp đặt Máy rửa chén","4241411000010","220.000","Tạm OFF DV"],["Lắp đặt","Tủ lạnh/Tủ đông/tủ mát","Lắp đặt Tủ lạnh/Tủ đông/tủ mát dưới 150 lít","4241411000312","170.000","Tạm OFF DV"],["Lắp đặt","Tủ lạnh/Tủ đông/tủ mát","Lắp đặt Tủ lạnh/Tủ đông/tủ mát 151 - 299 lít","4241411000313","180.000","Tạm OFF DV"],["Lắp đặt","Tủ lạnh/Tủ đông/tủ mát","Lắp đặt Tủ lạnh/Tủ đông/tủ mát 300 - 400 lít","4241411000314","190.000","Tạm OFF DV"],["Lắp đặt","Tủ lạnh/Tủ đông/tủ mát","Lắp đặt Tủ lạnh/Tủ đông/tủ mát trên 400 lít","4241411000315","200.000","Tạm OFF DV"],["Lắp đặt","Tivi","Lắp đặt Tivi dưới 50 inch","4241411000316","150.000","Tạm OFF DV"],["Lắp đặt","Tivi","Lắp đặt Tivi từ 50 - dưới 65 inch","4241411000317","190.000",""],["Lắp đặt","Tivi","Lắp đặt Tivi từ 65 inch trở lên","4241411000318","200.000","Tạm OFF DV"],["Lắp đặt","Máy nước nóng","Lắp đặt Máy nước nóng trực tiếp","4241411000319","190.000",""],["Lắp đặt","Máy nước nóng","Lắp đặt Máy nước nóng gián tiếp","4241411000320","250.000",""],["Lắp đặt","Máy nước nóng","Lắp đặt Máy nước nóng năng lượng mặt trời ≤300 lít","4241411000321","950.000","Tạm OFF DV"],["Lắp đặt","Máy nước nóng","Lắp đặt Máy nước nóng năng lượng mặt trời >300 lít","4241411000322","1.100.000","Tạm OFF DV"],["Lắp đặt","Máy lọc nước","Lắp đặt Máy lọc nước","4241411000067","190.000",""],["Lắp đặt","Máy lọc nước","Lắp đặt Máy lọc nước điện giải","4241411000323","250.000","Tạm OFF DV"],["Lắp đặt","Camera","Lắp đặt Camera trong nhà","4241411000324","170.000",""],["Lắp đặt","Camera","Lắp đặt Camera ngoài trời","4241411000325","190.000",""],["Lắp đặt","Loa karaoke/Dàn máy","Lắp đặt Loa karaoke/Dàn máy","4241411000326","140.000","Tạm OFF DV"],["Lắp đặt","Loa karaoke/Dàn máy","Lắp đặt Loa điện","4241411000327","180.000","Tạm OFF DV"],["Lắp đặt","Gia dụng lắp đặt","Lắp đặt Bếp gas thường","4241411000328","120.000",""],["Lắp đặt","Gia dụng lắp đặt","Lắp đặt Bếp gas âm","4241411000329","150.000","Tạm OFF DV"],["Lắp đặt","Gia dụng lắp đặt","Lắp đặt Lò vi sóng/Quạt/Bếp điện","4241411000330","130.000","Tạm OFF DV"],["Lắp đặt","Gia dụng lắp đặt","Lắp đặt Quạt trần","4241411000331","240.000","Tạm OFF DV"],["Lắp đặt","Gia dụng lắp đặt","Lắp đặt Xe đạp người lớn","4241411000332","190.000","Tạm OFF DV"],["Lắp đặt","Gia dụng lắp đặt","Lắp đặt Ổn áp","4241411000333","190.000","Tạm OFF DV"],["Lắp đặt","Dịch Vụ","Khảo sát lắp đặt","4241411000001","120.000","Áp dụng cho tất cả các SP lắp đặt · off dv 12/11/2026"],["Lắp đặt","Dịch Vụ","DV tháo Máy lạnh treo tường","4241411000335","250.000","Tạm OFF DV"],["Lắp đặt","Dịch Vụ","DV Cắt đá","4241411000337","500.000",""],["Lắp đặt","Phụ kiện","Lắp đặt Khung treo 19-43 inch","4241411000338","140.000",""],["Lắp đặt","Phụ kiện","Lắp đặt Khung treo 43-65 inch","4241411000339","150.000",""],["Lắp đặt","Phụ kiện","Lắp đặt Khung treo 65-85 inch","4241411000340","180.000",""],["Lắp đặt","Phụ kiện","Lắp đặt Giá đỡ máy giặt","4241411000341","120.000",""],["Lắp đặt","Phụ kiện","Lắp đặt Giá đỡ máy lọc nước","4241411000342","120.000",""],["Lắp đặt","Điện gia dụng","Robot hút bụi lau nhà Roborock Saros 20 Auto (RRE0CPS+EWFD51HRR) Đen (Imei)","4844439000189","220.000","Dùng CP xử lý đơn hàng ghi nhận chi phí NH"],["Lắp đặt","Điện gia dụng","Robot hút bụi lau nhà Ecovacs T90 Pro Omni with Auto Refill And Drain (Imei)","4844439000203","220.000","Dùng CP xử lý đơn hàng ghi nhận chi phí NH"],["Lắp đặt","Điện gia dụng","Robot hút bụi lau nhà Ecovacs X11 Pro Omni with Auto Refill And Drain (Imei)","4844439000204","220.000","Dùng CP xử lý đơn hàng ghi nhận chi phí NH"],["Lắp đặt","Điện gia dụng","Robot hút bụi lau nhà thông minh Dreame X40 Master (imei)","4844439000205","220.000","Dùng CP xử lý đơn hàng ghi nhận chi phí NH"],["Lắp đặt","Điện gia dụng","Robot hút bụi lau nhà thông minh Dreame X60 Master (imei)","4844439000206","220.000","Dùng CP xử lý đơn hàng ghi nhận chi phí NH"],["Tháo + Lắp","","Dịch vụ tháo Máy lạnh treo tường","4241411000335","250.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp dàn nóng Treo Tường","4241411000003","380.000",""],["Tháo + Lắp","","Tháo + Lắp dàn lạnh Treo Tường","4241411000004","380.000",""],["Tháo + Lắp","","Tháo + Lắp Máy Lạnh Treo Tường","4241411000005","630.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo máy lạnh Âm Trần/Tủ Đứng","4241411000006","500.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp dàn nóng Âm Trần/Tủ Đứng","4241411000007","880.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp dàn lạnh Âm Trần/Tủ Đứng","4241411000008","880.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Máy Lạnh Âm Trần/Tủ Đứng","4241411000009","1.750.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Máy bơm nước","4241411000011","250.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Tivi + Khung Treo","4241411000012","320.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Máy Nước Nóng Trực Tiếp","4241411000013","250.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Máy Nước Nóng Gián Tiếp","4241411000014","320.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Máy Nước Nóng Năng Lượng Mặt Trời","4241411000016","1.500.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Máy Lọc Nước","4241411000017","250.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Bếp Gas/Quạt Treo","4241411000018","160.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp Quạt Trần","4241411000019","380.000","Tạm OFF DV"],["Tháo + Lắp","","Tháo + Lắp hút mùi","4241411000042","320.000","Tạm OFF DV"],["Vệ sinh - Bảo dưỡng","Máy lạnh","Vệ sinh máy lạnh từ 1 HP-2.5 HP","4241412000773","200.000","KHÔNG TẠO CHUNG ĐƠN HÀNG DỊCH VỤ VỚI ĐƠN HÀNG VẬT LÝ \"DMX\""],["Vệ sinh - Bảo dưỡng","Máy lạnh","Vệ sinh máy lạnh âm trần","4241412000014","600.000","DỊCH VỤ VỆ SINH MÁY LẠNH BAO GỒM: Vệ sinh cục nóng & cục lạnh"],["Vệ sinh - Bảo dưỡng","Máy lạnh","Vệ sinh máy lạnh tủ đứng","4241412000082","600.000",""],["Vệ sinh - Bảo dưỡng","Máy giặt","Dịch Vụ Vệ Sinh Máy Giặt Cửa Trước","4241412000009","650.000","Áp dụng nếu máy giặt có chức năng sấy \"giặt sấy\""],["Vệ sinh - Bảo dưỡng","Máy giặt","Dịch Vụ Vệ Sinh Máy Giặt Cửa Trên","4241412000008","420.000",""],["Vệ sinh - Bảo dưỡng","Quạt","Vệ Sinh Quạt Điều Hòa/Hơi Nước","4241412000007","200.000","Có quy trình DV"],["Vệ sinh - Bảo dưỡng","Quạt","Vệ Sinh Quạt Đứng/ Treo","4241412000006","150.000",""],["Vệ sinh - Bảo dưỡng","Tủ lạnh","Vệ sinh Tủ lạnh ≤ 300 lít","4241412000853","275.000","Có quy trình DV"],["Vệ sinh - Bảo dưỡng","Tủ lạnh","Vệ sinh Tủ lạnh > 300 lít","4241412000854","350.000","Có quy trình DV"],["Vệ sinh - Bảo dưỡng","Tủ lạnh","Vệ sinh Tủ lạnh side-by-side","4241412000536","500.000",""],["Vệ sinh - Bảo dưỡng","Máy hút mùi/khói","Vệ sinh Máy hút mùi","4241412000855","350.000","Có quy trình DV"],["Vệ sinh - Bảo dưỡng","Máy sấy","Vệ sinh Máy sấy quần áo","4241412000856","420.000","Có quy trình DV"],["Vệ sinh - Bảo dưỡng","NLMT","Vệ sinh Bình nước nóng năng lượng mặt trời ≤ 300 lít","4241412000857","700.000","Có quy trình DV"],["Vệ sinh - Bảo dưỡng","NLMT","Vệ sinh Bình nước nóng năng lượng mặt trời > 300 lít","4241412000858","900.000","Có quy trình DV"],["Vệ sinh - Bảo dưỡng","Bình tắm nóng","Vệ sinh Bình nước nóng","4241412000859","250.000","Có quy trình DV"],["Vệ sinh - Bảo dưỡng","Máy lọc không khí","Vệ sinh Máy lọc không khí","4241412000867","250.000",""],["Vệ sinh - Bảo dưỡng","Bơm gas","Sạc gas R22 (Mono) máy lạnh từ 1 HP - 1.5 HP","4241412000092","700.000",""],["Vệ sinh - Bảo dưỡng","Bơm gas","Sạc gas R22 (Mono) máy lạnh từ 2 HP - 2.5 HP","4241412000093","850.000",""],["Vệ sinh - Bảo dưỡng","Bơm gas","Sạc gas R410 - R32 (Inverter) máy lạnh từ 1 HP - 1.5 HP","4241412000094","850.000",""],["Vệ sinh - Bảo dưỡng","Bơm gas","Sạc gas R410 - R32 (Inverter) máy lạnh từ 2 HP - 2.5 HP","4241412000095","1.150.000",""]];
 var TABS={
   dv:{name:'Code dịch vụ',link:'https://docs.google.com/spreadsheets/d/1LF4J3JP-VZStqfQPER8GKB0IJM0h1qjXLise3XqEW_8/edit?gid=17247572',rows:null,tables:null},
-  bg:{name:'Code báo giá',link:'https://docs.google.com/spreadsheets/d/1c68wcCw2rI4ZywvoF59KSVKnG8PhQFpz/edit?gid=1114426686',rows:null,tables:null}
+  bg:{name:'Báo Giá Phụ Kiện',link:'https://docs.google.com/spreadsheets/d/1c68wcCw2rI4ZywvoF59KSVKnG8PhQFpz/edit?gid=1114426686',rows:null,tables:null}
 };
 var cur='dv';
 function cfg(){try{return JSON.parse(localStorage.getItem('tv_cfg_v2')||'{}')}catch(e){return {}}}
@@ -135,16 +136,59 @@ function rebuild(){
   render();
 }
 ['cT','cN','cC'].forEach(function(id){$(id).onchange=function(){lsSet('cn2_map_'+cur,JSON.stringify({ty:$('cT').value,nm:$('cN').value,cd:$('cC').value}));TABS[cur].rows=null;rebuild()}});
+var SYN={ml:'may lanh',mg:'may giat',ms:'may say',tl:'tu lanh',tv:'tivi',mnn:'may nuoc nong',mln:'may loc nuoc',vs:'ve sinh',ld:'lap dat',nlmt:'nang luong mat troi',qdh:'quat dieu hoa',mrc:'may rua chen',pk:'phu kien',dh:'dieu hoa'};
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;
+  for(i=1;i<=a.length;i++){var c=[i],m=i;for(j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));if(c[j]<m)m=c[j]}if(m>max)return max+1;p=c}return p[b.length]}
+function words(t){return t.split(/[^a-z0-9]+/).filter(Boolean)}
+function prep(r){if(!r._n){r._n=norm(r.name);r._c=norm(r.code);r._all=norm([r.type,r.src,r.name,r.code,r.note].join(' '));r._w=words(r._all)}return r}
+/* điểm: >=600 chính xác, thấp hơn là gần đúng, 0 là loại */
+function scoreRow(r,qn,toks){
+  prep(r);var sc=0;
+  if(/\d{4,}/.test(qn)){var qd=qn.replace(/\s+/g,'');if(r._c===qd)return 1000;if(r._c.indexOf(qd)===0)return 900;if(r._c.indexOf(qd)>=0)return 800}
+  if(r._n===qn)return 990;
+  if(r._n.indexOf(qn)>=0)sc=700+(r._n.indexOf(qn)===0?60:0)+Math.max(0,40-(r._n.length-qn.length)/3);
+  var full=0,part=0,fuzz=0;
+  toks.forEach(function(alts){
+    var best=0;
+    alts.forEach(function(t){
+      if(r._all.indexOf(t)>=0){best=Math.max(best,r._n.indexOf(t)>=0?1:.9);return}
+      for(var k=0;k<r._w.length&&best<.85;k++){var w=r._w[k];
+        if(k+1<r._w.length&&t.length>=5&&(w+r._w[k+1])===t){best=Math.max(best,.9);continue}
+        if(t.length>=3&&w.indexOf(t)===0){best=Math.max(best,.75)}
+        else if(t.length>=4&&lev(t,w,t.length>=7?2:1)<=(t.length>=7?2:1)){best=Math.max(best,.6)}}
+    });
+    if(best>=.9)full++;else if(best>0){part++;fuzz+=best}
+    if(best>0)toks._hit=(toks._hit||0)+1;
+  });
+  var n=toks.length;if(!n)return sc;
+  if(full===n)sc=Math.max(sc,620+full*10);
+  else if(full+part===n)sc=Math.max(sc,420+full*20+Math.round(fuzz*20));
+  else if(full>=2&&(full+part)/n>=.66&&n>=3)sc=Math.max(sc,220+(full+part)*20);
+  return sc;
+}
+function expand(tok){var a=[tok];if(SYN[tok])a.push(SYN[tok]);return a}
 function render(){
-  var rows=TABS[cur].rows||[],qs=norm($('q').value).split(/\s+/).filter(Boolean),cs=$('fs').value,ct=$('ty').value;
-  var hit=rows.filter(function(r){return (!cs||r.src===cs)&&(!ct||r.type===ct)&&qs.every(function(w){return norm([r.type,r.src,r.name,r.code,r.price,r.note].join(' ')).indexOf(w)>=0})});
-  $('list').innerHTML=hit.slice(0,80).map(function(r){
+  var rows=TABS[cur].rows||[],qn=norm($('q').value).trim(),cs=$('fs').value,ct=$('ty').value;
+  var base=rows.filter(function(r){return (!cs||r.src===cs)&&(!ct||r.type===ct)}),hit;
+  if(!qn){hit=base.map(function(r){return {r:r,s:0}})}
+  else{
+    var toks=qn.split(/\s+/).filter(Boolean).map(function(t){return expand(t)});
+    hit=[];base.forEach(function(r){var sc=scoreRow(r,qn,toks.map(function(a){return a.slice()}));if(sc>0)hit.push({r:r,s:sc})});
+    /* SYN đầy đủ cụm: "ml" => "may lanh" cũng thử như một cụm */
+    hit.sort(function(a,b){return b.s-a.s});
+    if(hit.length&&hit[0].s>=800&&/\d{4,}/.test(qn))hit=hit.filter(function(h){return h.s>=800});
+    else if(hit.length&&hit[0].s>=600){var ex=hit.filter(function(h){return h.s>=600}),ap=hit.filter(function(h){return h.s<600}).slice(0,8);hit=ex.concat(ap)}
+    else hit=hit.slice(0,15)
+  }
+  var exN=hit.filter(function(h){return h.s>=600}).length;
+  $('list').innerHTML=hit.slice(0,80).map(function(h){var r=h.r;
     var off=/off/i.test(r.note);
-    return '<div class="it"><div class="h"><div class="t">'+esc(r.type||r.src)+(r.type?' <i>· '+esc(r.src)+'</i>':'')+'</div>'+(r.price?'<div class="p">'+esc(r.price)+'</div>':'')+'</div><div class="n">'+esc(r.name)+'</div>'+
+    return '<div class="it"><div class="h"><div class="t">'+esc(r.type||r.src)+(r.type?' <i>· '+esc(r.src)+'</i>':'')+(qn?'<span class="tag '+(h.s>=600?'ex">Chính xác':'ap">Gần đúng')+'</span>':'')+'</div>'+(r.price?'<div class="p">'+esc(r.price)+'</div>':'')+'</div><div class="n">'+esc(r.name)+'</div>'+
       (off?'<div class="off">'+esc(r.note.match(/[^·]*off[^·]*/i)[0].trim())+'</div>':'')+(r.note&&!(off&&/^\s*(tạm\s*)?off[^·]*$/i.test(r.note))?'<div class="x">'+esc(r.note.replace(/\s*·?\s*(tạm\s*)?off[^·]*/i,'').trim()||'')+'</div>':'')+
       r.extra.map(function(e){return '<div class="x"><b>'+esc(e[0])+':</b> '+esc(e[1])+'</div>'}).join('')+
       '<div class="r"><code>'+esc(r.code)+'</code><button data-c="'+esc(r.code)+'">Copy</button></div></div>';
-  }).join('')||'<div class="st">Không có kết quả.</div>';
+  }).join('')||'<div class="st">Không tìm thấy kết quả phù hợp. Thử gõ ngắn hơn hoặc bỏ dấu.</div>';
+  if(qn&&hit.length)$('list').insertAdjacentHTML('afterbegin','<div class="st" style="margin:6px 2px 0">'+(exN?exN+' kết quả chính xác':'Không có kết quả chính xác')+(hit.length>exN?' · '+(hit.length-exN)+' gần đúng':'')+'</div>');
   if(hit.length>80)$('list').insertAdjacentHTML('beforeend','<div class="st">Còn '+(hit.length-80)+' kết quả, gõ thêm từ khóa để lọc.</div>');
 }
 $('list').onclick=function(e){var b=e.target.closest('button[data-c]');if(!b)return;var t=b.getAttribute('data-c');
