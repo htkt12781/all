@@ -170,6 +170,7 @@ function expand(tok){var a=[tok];if(SYN[tok])a.push(SYN[tok]);return a}
 function render(){
   var rows=TABS[cur].rows||[],qn=norm($('q').value).trim(),cs=$('fs').value,ct=$('ty').value;
   var base=rows.filter(function(r){return (!cs||r.src===cs)&&(!ct||r.type===ct)}),hit;
+  if(!qn&&!cs&&!ct){$('list').innerHTML='<div class="st" style="text-align:center;margin-top:14px">Nhập từ khóa để tìm code (tên dịch vụ, loại sản phẩm hoặc mã).</div>';return}
   if(!qn){hit=base.map(function(r){return {r:r,s:0}})}
   else{
     var toks=qn.split(/\s+/).filter(Boolean).map(function(t){return expand(t)});
