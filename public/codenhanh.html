@@ -37,6 +37,19 @@ details{margin-top:8px;font-size:13px;color:#475569}summary{cursor:pointer;font-
 </style>
 </head>
 <body>
+<script id="pinGate">
+(function(){var K='tv_lock_ok',PIN='161616';
+function ok(){try{return sessionStorage.getItem(K)===PIN}catch(e){return false}}
+if(ok())return;
+var d=document,st=d.createElement('style');
+st.textContent='#pgLock{position:fixed;inset:0;background:#eef2f7;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:Arial,sans-serif}#pgLock div{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:320px;text-align:center;box-shadow:0 2px 12px rgba(15,23,42,.12)}#pgLock h2{font-size:18px;color:#0f766e;margin-bottom:10px}#pgLock input{width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:22px;text-align:center;letter-spacing:6px}#pgLock button{margin-top:10px;width:100%;padding:12px;border:0;border-radius:10px;background:#0f766e;color:#fff;font-size:16px;font-weight:700}#pgLock p{color:#b91c1c;font-size:12px;min-height:16px;margin-top:6px}';
+function build(){if(d.getElementById('pgLock'))return;var o=d.createElement('div');o.id='pgLock';o.innerHTML='<div><h2>\ud83d\udd12 Nh\u1eadp m\u00e3 kho\u00e1</h2><input id="pgPin" type="password" inputmode="numeric" autocomplete="off"><p id="pgErr"></p><button id="pgOk">M\u1edf kho\u00e1</button></div>';
+d.head.appendChild(st);d.body.appendChild(o);var i=d.getElementById('pgPin');
+function go(){if(i.value.trim()===PIN){try{sessionStorage.setItem(K,PIN)}catch(e){}o.remove()}else{d.getElementById('pgErr').textContent='Sai m\u00e3 kho\u00e1';i.value=''}}
+d.getElementById('pgOk').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};i.focus()}
+if(d.body)build();else d.addEventListener('DOMContentLoaded',build)})();
+</script>
+
 <div class="wrap">
   <h1><span>⚡ Code nhanh</span><button id="gear" title="Nguồn dữ liệu">⚙️</button></h1>
   <div class="tabs"><button id="tdv" class="on">Code dịch vụ</button><button id="tbg">Báo Giá Phụ Kiện</button></div>

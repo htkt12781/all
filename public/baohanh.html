@@ -102,7 +102,7 @@ body[data-doc=bh] .bhOnly,body[data-doc=bb] .bbOnly,body[data-doc=bq] .bqOnly{di
 #sheetBB .nt{font-size:.85em;font-weight:700;margin:1px 0}
 .editing{outline:3px dashed #f59e0b;outline-offset:2px;cursor:text}
 @media print{.editing{outline:none!important}}
-.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .seg button{flex:1;padding:9px;border:1.5px solid #1d4ed8;background:#fff;color:#1d4ed8;border-radius:8px;font-weight:700;font-size:14px}
 .seg button.on{background:#1d4ed8;color:#fff}
 
@@ -121,13 +121,50 @@ body[data-doc=bh] .bhOnly,body[data-doc=bb] .bbOnly,body[data-doc=bq] .bqOnly{di
 .crm-msg.ok{background:#e7f7ec;color:#14663a}.crm-msg.err{background:#fdecec;color:#a11d1d}.crm-msg.pend{background:#eef3ff;color:#254a99}
 .crm-msg button{margin-left:8px;border:1px solid currentColor;background:#fff;color:inherit;border-radius:6px;padding:2px 8px;font-size:12px}
 @media print{.crm-msg{display:none!important}}
+body:not([data-doc=tt]) #sheetTT{display:none}body:not([data-doc=tt]) .ttOnly{display:none}
+body[data-doc=tt] .bhOnly,body[data-doc=tt] .bbOnly,body[data-doc=tt] .bqOnly{display:none}
+.a5.a4.land{width:297mm;height:209mm;padding:9mm 10mm;font-family:"Times New Roman",Times,serif;color:#000}
+#sheetTT .fr{border:1px solid #000}
+#sheetTT table{width:100%;border-collapse:collapse;table-layout:fixed}
+#sheetTT td,#sheetTT th{border:1px solid #000;padding:2px 5px;vertical-align:middle;overflow-wrap:anywhere}
+#sheetTT .hd3 td{border-width:0 1px 1px 0;height:12mm;text-align:center}
+#sheetTT .hd3 td:last-child{border-right:0;font-weight:700;font-size:.95em}
+#sheetTT .hd3 img{height:9mm;max-width:100%;object-fit:contain;vertical-align:middle}
+#sheetTT .ttl{font-size:1.6em;font-weight:700}
+#sheetTT .ln{padding:2px 5px;font-weight:700}
+#sheetTT .pp td{border:0;font-weight:700;padding:1px 5px}
+#sheetTT .it th{font-size:1.05em;height:8mm}
+#sheetTT .it td{height:15mm;text-align:center;font-weight:700;font-size:.95em;white-space:pre-line}
+#sheetTT .it td.l{text-align:left}
+#sheetTT .it tr>*:first-child{border-left:0}#sheetTT .it tr>*:last-child{border-right:0}
+#sheetTT .sig{display:flex;justify-content:space-between;text-align:center;font-weight:700;padding:4px 10px 6px}
+#sheetTT .sig>div{width:30%}#sheetTT .sig .sp{height:24mm}#sheetTT .sig .nm{min-height:1.3em}
+.ttOnly .rw{border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin-bottom:8px}
+.ttOnly .rw input,.ttOnly .rw textarea,.ttOnly textarea{width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:7px;font:inherit;margin-bottom:5px}
+.ttOnly label.ck1{font-weight:400;display:block;margin:6px 0}.ttOnly label.ck1 input{width:auto}
+@media (max-width:900px){.a5.a4.land{zoom:.44}}
+@media (max-width:420px){.a5.a4.land{zoom:.33}}
+@media print{.a5.a4.land{zoom:1!important;width:297mm!important;height:209mm!important;padding:9mm 10mm!important;box-shadow:none}}
 </style>
 </head>
 <body data-doc="bh">
+<script id="pinGate">
+(function(){var K='tv_lock_ok',PIN='161616';
+function ok(){try{return sessionStorage.getItem(K)===PIN}catch(e){return false}}
+if(ok()||!/[?&]menu=1/.test(location.search))return;
+var d=document,st=d.createElement('style');
+st.textContent='#pgLock{position:fixed;inset:0;background:#eef2f7;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:Arial,sans-serif}#pgLock div{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:320px;text-align:center;box-shadow:0 2px 12px rgba(15,23,42,.12)}#pgLock h2{font-size:18px;color:#0f766e;margin-bottom:10px}#pgLock input{width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:22px;text-align:center;letter-spacing:6px}#pgLock button{margin-top:10px;width:100%;padding:12px;border:0;border-radius:10px;background:#0f766e;color:#fff;font-size:16px;font-weight:700}#pgLock p{color:#b91c1c;font-size:12px;min-height:16px;margin-top:6px}';
+function build(){if(d.getElementById('pgLock'))return;var o=d.createElement('div');o.id='pgLock';o.innerHTML='<div><h2>\ud83d\udd12 Nh\u1eadp m\u00e3 kho\u00e1</h2><input id="pgPin" type="password" inputmode="numeric" autocomplete="off"><p id="pgErr"></p><button id="pgOk">M\u1edf kho\u00e1</button></div>';
+d.head.appendChild(st);d.body.appendChild(o);var i=d.getElementById('pgPin');
+function go(){if(i.value.trim()===PIN){try{sessionStorage.setItem(K,PIN)}catch(e){}o.remove()}else{d.getElementById('pgErr').textContent='Sai m\u00e3 kho\u00e1';i.value=''}}
+d.getElementById('pgOk').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};i.focus()}
+if(d.body)build();else d.addEventListener('DOMContentLoaded',build)})();
+</script>
+
 
 <div class="panel">
   <h2 id="pTitle">🖨️ In nhanh</h2>
-  <div class="seg" id="segBar"><button type="button" id="dBh" onclick="setDoc('bh')">🧾 Phiếu bảo hành</button><button type="button" id="dBb" onclick="setDoc('bb')">📦 Biên bản</button><button type="button" id="dBq" onclick="setDoc('bq')">💰 Báo giá A4</button></div>
+  <div class="seg" id="segBar"><button type="button" id="dBh" onclick="setDoc('bh')">🧾 Phiếu bảo hành</button><button type="button" id="dBb" onclick="setDoc('bb')">📦 Biên bản</button><button type="button" id="dBq" onclick="setDoc('bq')">💰 Báo giá A4</button><button type="button" id="dTt" onclick="setDoc('tt')">📝 Tình trạng HH</button></div>
 <div class="bhOnly">
 
   <div class="tpl">
@@ -175,6 +212,32 @@ body[data-doc=bh] .bhOnly,body[data-doc=bb] .bbOnly,body[data-doc=bq] .bqOnly{di
     <div class="fg"><label for="bqShop">Siêu thị</label><input id="bqShop" oninput="bqSync()"></div>
     <div class="fg"><label for="bqTerms">Các điều khoản lưu ý (mỗi dòng 1 điều)</label><textarea id="bqTerms" rows="5" oninput="bqSync()" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px;font:inherit"></textarea></div>
   </details>
+</div>
+<div class="ttOnly">
+  <div class="r2">
+    <div class="fg"><label for="ttDate">Ngày lập</label><input id="ttDate" type="date" onchange="ttSync()"></div>
+    <div class="fg"><label for="ttHour">Giờ</label><input id="ttHour" type="time" onchange="ttSync()"></div>
+  </div>
+  <div class="fg"><label for="ttShop">Siêu thị</label><input id="ttShop" oninput="ttSync()"></div>
+  <datalist id="ttStaffList"></datalist><datalist id="ttNameList"></datalist>
+  <button type="button" class="addrow" onclick="ttLoadStaff()">🔄 Tải danh sách nhân viên</button>
+  <div id="ttStaffMsg" style="font-size:12px;color:#475569;margin:4px 0 8px"></div>
+  <div class="fg"><b>Người thứ nhất (QLST/TC)</b></div>
+  <div class="r2"><div class="fg"><label for="ttM1">MSNV (chọn hoặc gõ)</label><input id="ttM1" list="ttStaffList" inputmode="numeric" autocomplete="off" oninput="ttPick(1)"></div>
+  <div class="fg"><label for="ttN1">Họ &amp; tên</label><input id="ttN1" list="ttNameList" autocomplete="off" oninput="ttPickName(1)"></div></div>
+  <div class="fg"><label for="ttR1">Chức vụ</label><input id="ttR1" oninput="ttSync()"></div>
+  <div class="fg"><b>Người thứ hai (Nhân viên kho)</b></div>
+  <div class="r2"><div class="fg"><label for="ttM2">MSNV (chọn hoặc gõ)</label><input id="ttM2" list="ttStaffList" inputmode="numeric" autocomplete="off" oninput="ttPick(2)"></div>
+  <div class="fg"><label for="ttN2">Họ &amp; tên</label><input id="ttN2" list="ttNameList" autocomplete="off" oninput="ttPickName(2)"></div></div>
+  <div class="fg"><label for="ttR2">Chức vụ</label><input id="ttR2" oninput="ttSync()"></div>
+  <div class="fg"><b>Nhân viên sau bán hàng / giao hàng (nếu có)</b></div>
+  <div class="r2"><div class="fg"><label for="ttM3">MSNV (chọn hoặc gõ)</label><input id="ttM3" list="ttStaffList" inputmode="numeric" autocomplete="off" oninput="ttPick(3)"></div>
+  <div class="fg"><label for="ttN3">Họ &amp; tên</label><input id="ttN3" list="ttNameList" autocomplete="off" oninput="ttPickName(3)"></div></div>
+  <div class="fg"><label for="ttR3">Chức vụ</label><input id="ttR3" oninput="ttSync()"></div>
+  <div class="fg"><b>Hàng hóa</b></div>
+  <div id="ttRows"></div>
+  <button type="button" class="addrow" onclick="ttAdd()">+ Thêm dòng hàng</button>
+  <label class="ck1"><input type="checkbox" id="ttShowSign" onchange="ttSync()"> Hiện họ tên dưới chỗ ký</label>
 </div>
 <div class="bbOnly">
   <div class="r2">
@@ -243,6 +306,8 @@ body[data-doc=bh] .bhOnly,body[data-doc=bb] .bbOnly,body[data-doc=bq] .bqOnly{di
   </div>
 </div>
 
+<div class="a5 a4 land" id="sheetTT"><div id="ttOut"></div></div>
+
 <div class="a5 a4" id="sheetBB"><div id="bbOut"></div></div>
 
 <div class="a5 a4" id="sheetBQ"><div id="bqOut"></div></div>
@@ -251,6 +316,8 @@ body[data-doc=bh] .bhOnly,body[data-doc=bb] .bbOnly,body[data-doc=bq] .bqOnly{di
 <script>
 var DEFAULT_HOT = '1900232465';
 var BBIDS = ['bbDate', 'bbHour', 'bbAName', 'bbARole', 'bbACmnd', 'bbAXe', 'bbAPhone', 'bbBAddr', 'bbBName', 'bbBRole', 'bbBCmnd', 'bbBill', 'bbKBill', 'bbKTT', 'bbWBill', 'bbWTT', 'bbVat', 'bbDetail', 'bbKhacTxt'];
+var ttRows, ttStaff = [], TT_SHOP = '1311 - ĐML_DTH_HNG - An Thạnh';
+var TT_IDS = ['ttDate', 'ttHour', 'ttShop', 'ttM1', 'ttN1', 'ttR1', 'ttM2', 'ttN2', 'ttR2', 'ttM3', 'ttN3', 'ttR3'];
 var BBCK = ['bbVo', 'bbSeal', 'bbBan', 'bbThieu', 'bbKhac'], BBKEEP = ['bbBAddr', 'bbBName', 'bbBRole', 'bbBCmnd'];
 var linePending = null, lineSentAt = 0, lineLast = '';
 var BQ_DEF = { bqCo: 'CHI NHÁNH CÔNG TY CỔ PHẦN ĐẦU TƯ ĐIỆN MÁY XANH', bqCoAddr: 'Số 06, Thoại Ngọc Hầu, phường Hồng Ngự, Tỉnh Đồng Tháp', bqCoTel: '1900232461', bqCoTax: '0303217354-023', bqShop: '1311 - ĐML_ DTH_HNG - An Thạnh', bqTerms: '1. Giá trên đã bao gồm 10% VAT,\n2. Thanh toán bằng chuyển khoản hoặc tiền mặt trước khi nhận hàng\n3. Hàng hoá được bảo hành theo tiêu chuẩn nhà sản xuất và phân phối\n4. Hàng hóa được giao tại 34 tỉnh thành' };
@@ -346,7 +413,7 @@ function sync() {
   drawQr(); autoFit();
 }
 function autoFit() {
-  var sh = $(doc === 'bb' ? 'sheetBB' : doc === 'bq' ? 'sheetBQ' : 'sheet'), sz = doc === 'bq' ? 10.5 : doc === 'bb' ? 15 : 13.5; sh.style.fontSize = sz + 'pt';
+  var sh = $(doc === 'tt' ? 'sheetTT' : doc === 'bb' ? 'sheetBB' : doc === 'bq' ? 'sheetBQ' : 'sheet'), sz = doc === 'tt' ? 11.5 : doc === 'bq' ? 10.5 : doc === 'bb' ? 15 : 13.5; sh.style.fontSize = sz + 'pt';
   while (sz > 8.5 && sh.scrollHeight > sh.clientHeight + 1) { sz -= 0.25; sh.style.fontSize = sz + 'pt'; }
 }
 var lastQr = null;
@@ -359,6 +426,7 @@ function drawQr() {
   else { box.classList.add('hidden'); }
 }
 function resetForm() {
+  if (doc === 'tt') { ttRows = [ttBlank()]; [1, 2, 3].forEach(function (i) { ['ttM', 'ttN', 'ttR'].forEach(function (k) { $(k + i).value = ''; }); }); $('ttDate').value = today(); $('ttHour').value = nowHM(); ttRender(); ttSync(); return; }
   if (doc === 'bq') { bqRows = [{ d: '', sl: 1, gl: '', gg: '' }]; ['bqName', 'bqPhone', 'bqCom', 'bqMail', 'bqAddr'].forEach(function (k) { $(k).value = ''; }); $('bqDate').value = today(); $('bqExp').value = addDays(today(), 6); bqRender(); bqSync(); return; }
   if (doc === 'bb') { BBIDS.forEach(function (k) { if (BBKEEP.indexOf(k) < 0) $(k).value = ''; }); BBCK.forEach(function (k) { $(k).checked = false; }); $('bbDate').value = today(); $('bbHour').value = nowHM(); bbSync(); return; }
   $('inDelDate').value = ''; $('inDelTime').value = '';
@@ -389,6 +457,7 @@ function resetForm() {
   if (job && job.bq) { bqRows = job.bq.rows && job.bq.rows.length ? job.bq.rows : bqRows; BQCUS.concat(BQKEEP).forEach(function (k) { if (job.bq[k] != null) $(k).value = job.bq[k]; }); }
   else if (q.get('bq')) { try { var arr = JSON.parse(q.get('bq')); if (arr.length) bqRows = arr.slice(0, 11).map(function (x) { return { d: x.ten || '', sl: x.sl || 1, gl: x.gl || '', gg: x.gg || '' }; }); } catch (e) { } }
   bqInit(job);
+  ttInit(job);
   var menu = q.get('menu') === '1', only = q.get('only') === 'bh';
   if (only) $('segBar').classList.add('hidden');
   if (menu) $('dBh').classList.add('hidden');
@@ -469,7 +538,7 @@ window.addEventListener('afterprint', function () {
 
 // ===== Gửi phiếu sang máy tính ở quầy để tự in (hàng chờ in) =====
 function jobCollect() {
-  var o = { tpl: tpl, doc: doc, paper: $('inPaper').value, dd: $('inDelDate').value, dt: $('inDelTime').value, bb: bbVals(), bq: doc === 'bq' ? bqVals() : null };
+  var o = { tpl: tpl, doc: doc, paper: $('inPaper').value, dd: $('inDelDate').value, dt: $('inDelTime').value, bb: bbVals(), bq: doc === 'bq' ? bqVals() : null, tt: doc === 'tt' ? ttVals() : null };
   [['name', 'inName'], ['phone', 'inPhone'], ['date', 'inDate'], ['product', 'inProduct'], ['price', 'inPrice'], ['mode', 'inMode'], ['months', 'inMonths'], ['exp', 'inExp'], ['acc', 'inAcc'], ['install', 'inInstall'], ['shop', 'inShop'], ['hot', 'inHot'], ['staff', 'inStaff'], ['qr', 'inQr']].forEach(function (p) { o[p[0]] = $(p[1]).value; });
   return o;
 }
@@ -490,11 +559,13 @@ async function sendQueue() {
 function applyPaper() {
   var v = $('inPaper').value || 'a5', st = document.getElementById('pgStyle');
   if (doc === 'bq' || doc === 'bb') v = 'bq';
+  if (doc === 'tt') v = 'tt';
   if (!st) { st = document.createElement('style'); st.id = 'pgStyle'; document.head.appendChild(st); }
   var css = '@media print{@page{size:A5 portrait;margin:0}}';
   if (v === 'a4fit') css = '@media print{@page{size:A4 portrait;margin:0}.a5{zoom:1.4142!important;transform-origin:top left}}';
   else if (v === 'a4top') css = '@media print{@page{size:A4 portrait;margin:0}}';
   if (v === 'bq') css = '@media print{@page{size:A4 portrait;margin:0}.a5.a4{zoom:1!important;width:210mm;height:296mm;padding:12mm 14mm}}';
+  if (v === 'tt') css = '@media print{@page{size:A4 landscape;margin:0}}';
   st.textContent = css;
 }
 
@@ -530,7 +601,7 @@ function bbSync() {
 }
 var manual = false;
 function toggleManual() {
-  var sh = $(doc === 'bq' ? 'sheetBQ' : 'sheetBB');
+  var sh = $(doc === 'tt' ? 'sheetTT' : doc === 'bq' ? 'sheetBQ' : 'sheetBB');
   if (!manual) {
     manual = true; sh.contentEditable = 'true'; sh.classList.add('editing'); sh.focus();
     $('btnManual').textContent = '✅ Xong chỉnh tay (quay lại nhập theo form)';
@@ -538,19 +609,19 @@ function toggleManual() {
     if (!confirm('Thoát chỉnh thủ công? Các chỉnh sửa tay trên giấy sẽ mất, nội dung quay về theo các ô nhập.')) return;
     manual = false; sh.contentEditable = 'false'; sh.classList.remove('editing');
     $('btnManual').textContent = '✏️ Chỉnh thủ công trên giấy';
-    if (doc === 'bq') bqSync(); else bbSync();
+    if (doc === 'tt') ttSync(); else if (doc === 'bq') bqSync(); else bbSync();
   }
 }
 function setDoc(d, silent) {
-  if (manual) { manual = false; ['sheetBQ', 'sheetBB'].forEach(function (i) { $(i).contentEditable = 'false'; $(i).classList.remove('editing'); }); $('btnManual').textContent = '✏️ Chỉnh thủ công trên giấy'; }
+  if (manual) { manual = false; ['sheetBQ', 'sheetBB', 'sheetTT'].forEach(function (i) { $(i).contentEditable = 'false'; $(i).classList.remove('editing'); }); $('btnManual').textContent = '✏️ Chỉnh thủ công trên giấy'; }
   $('btnManual').style.display = d === 'bh' ? 'none' : '';
   doc = d; document.body.setAttribute('data-doc', d);
-  ['bh', 'bb', 'bq'].forEach(function (k) { $('d' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('on', k === d); });
-  document.title = { bh: 'Phiếu bảo hành', bb: 'Biên bản nhận hàng', bq: 'Báo giá' }[d];
-  $('pTitle').textContent = { bh: '🧾 Phiếu bảo hành A5', bb: '🖨️ In nhanh · Biên bản A4', bq: '🖨️ In nhanh · Báo giá A4' }[d];
+  ['bh', 'bb', 'bq', 'tt'].forEach(function (k) { $('d' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('on', k === d); });
+  document.title = { bh: 'Phiếu bảo hành', bb: 'Biên bản nhận hàng', bq: 'Báo giá', tt: 'Biên bản tình trạng hàng hóa' }[d];
+  $('pTitle').textContent = { bh: '🧾 Phiếu bảo hành A5', bb: '🖨️ In nhanh · Biên bản A4', bq: '🖨️ In nhanh · Báo giá A4', tt: '🖨️ In nhanh · Tình trạng hàng hóa A4 ngang' }[d];
   $('btnPrint').textContent = d === 'bh' ? '🖨️ In A5' : '🖨️ In A4';
   applyPaper();
-  if (d === 'bb') bbSync(); else if (d === 'bq') bqSync(); else if (!silent) sync();
+  if (d === 'tt') { ttSync(); if (!ttStaff.length) ttLoadStaff(); } else if (d === 'bb') bbSync(); else if (d === 'bq') bqSync(); else if (!silent) sync();
 }
 
 // ===== Thông báo LINE (cấu hình trong Cài đặt POS) =====
@@ -558,7 +629,11 @@ function setDoc(d, silent) {
 function lineText() {
   var now = new Date(), t = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ' ' + dmy(today()), shop = $('inShop').value.trim(), nv = $('inStaff').value.trim();
   var L;
-  if (doc === 'bq') {
+  if (doc === 'tt') {
+    L = ['📝 BIÊN BẢN TÌNH TRẠNG HÀNG HÓA'];
+    ttRows.forEach(function (r, i) { if (r.t.trim()) L.push((i + 1) + '. ' + r.t.trim().slice(0, 90) + (r.sl ? ' x' + r.sl : '') + (r.tt.trim() ? ' - ' + r.tt.trim().slice(0, 80) : '')); });
+    var who = [1, 2, 3].map(function (i) { return $('ttN' + i).value.trim(); }).filter(Boolean); if (who.length) L.push('Người lập: ' + who.join(', '));
+  } else if (doc === 'bq') {
     L = ['💰 IN BÁO GIÁ A4', 'Khách: ' + ($('bqName').value.trim() || '—') + ($('bqPhone').value.trim() ? ' · ' + $('bqPhone').value.trim() : '')];
     bqRows.forEach(function (r, i) { if (r.d.trim()) L.push((i + 1) + '. ' + r.d.trim().replace(/\s*\n\s*/g, ' ').slice(0, 90) + ' x' + (num(r.sl) || 1)); });
     L.push('Tổng: ' + money(bqTotal()) + ' đ');
@@ -645,6 +720,71 @@ function bqSync() {
   $('bqOut').innerHTML = h; autoFit();
 }
 function bqVals() { var o = { rows: bqRows }; BQCUS.concat(BQKEEP).forEach(function (k) { o[k] = $(k).value; }); return o; }
+
+// ===== Biên bản ghi nhận tình trạng hàng hóa (A4 ngang) =====
+function ttBlank() { return { t: '', sl: '', tt: '', nn: '', dn: '', hd: '', nhd: '' }; }
+function ttVals() { var o = { rows: ttRows, show: $('ttShowSign').checked }; TT_IDS.forEach(function (k) { o[k] = $(k).value; }); return o; }
+function ttInit(job) {
+  ttRows = [ttBlank()];
+  $('ttShop').value = ls('bh_ttShop') || TT_SHOP;
+  try { ttStaff = JSON.parse(ls('bh_staff') || '[]') || []; } catch (e) { ttStaff = []; }
+  if (job && job.tt) { TT_IDS.forEach(function (k) { if (job.tt[k] != null) $(k).value = job.tt[k]; }); if (job.tt.rows && job.tt.rows.length) ttRows = job.tt.rows; $('ttShowSign').checked = !!job.tt.show; }
+  if (!$('ttDate').value) $('ttDate').value = today();
+  if (!$('ttHour').value) $('ttHour').value = nowHM();
+  ttFillList(); ttRender();
+}
+function ttFillList() {
+  $('ttStaffList').innerHTML = ttStaff.map(function (x) { return '<option value="' + esc(x.ma) + '">' + esc(x.ten + ' - ' + x.cv) + '</option>'; }).join('');
+  $('ttNameList').innerHTML = ttStaff.map(function (x) { return '<option value="' + esc(x.ten) + '">'; }).join('');
+  $('ttStaffMsg').textContent = ttStaff.length ? 'Đã có ' + ttStaff.length + ' nhân viên.' : 'Chưa có danh sách, có thể gõ tay.';
+}
+async function ttLoadStaff() {
+  var url = crmApi(), pin = ''; try { pin = sessionStorage.getItem('tv_lock_ok') || ''; } catch (e) { }
+  if (!url) url = 'https://script.google.com/macros/s/AKfycbzt6id01OqIbtelX27YEPcOdAYNdN2lS7FcPEM0uDcNalHZ1xOtGWSMDOTTTvCKx0uq/exec';
+  if (!pin) pin = prompt('Nhập mã khoá để tải danh sách nhân viên') || '';
+  if (!pin) return;
+  $('ttStaffMsg').textContent = 'Đang tải danh sách...';
+  try {
+    var r = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'action=staff&pin=' + encodeURIComponent(pin) + '&t=' + Date.now());
+    var j = JSON.parse(await r.text());
+    if (j.status !== 'ok' || !j.rows) throw new Error(j.message || 'Apps Script chưa cập nhật');
+    ttStaff = j.rows; ls('bh_staff', JSON.stringify(ttStaff)); ttFillList();
+  } catch (e) { $('ttStaffMsg').textContent = 'Chưa tải được danh sách (cần dán Code.gs mới và Deploy New version). Vẫn gõ tay được.'; }
+}
+function ttSet1(i, x) { $('ttM' + i).value = x.ma; $('ttN' + i).value = x.ten; $('ttR' + i).value = x.cv; }
+function ttPick(i) { var v = $('ttM' + i).value.trim(), x = ttStaff.filter(function (s) { return s.ma === v; })[0]; if (x) ttSet1(i, x); ttSync(); }
+function ttPickName(i) { var v = $('ttN' + i).value.trim(), x = ttStaff.filter(function (s) { return s.ten === v; })[0]; if (x) ttSet1(i, x); ttSync(); }
+function ttRender() {
+  var F = [['t', 'Tên hàng hóa', 1], ['sl', 'Số lượng'], ['tt', 'Mô tả tình trạng', 1], ['nn', 'Nguyên nhân', 1], ['dn', 'Hướng đề nghị xử lý', 1], ['hd', 'Số hóa đơn (nếu đã giao khách)'], ['nhd', 'Ngày hóa đơn']];
+  $('ttRows').innerHTML = ttRows.map(function (r, i) {
+    return '<div class="rw"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px"><span>Dòng ' + (i + 1) + '</span>' + (ttRows.length > 1 ? '<a href="#" onclick="ttDel(' + i + ');return false" style="color:#b91c1c">Xóa</a>' : '') + '</div>' +
+      F.map(function (f) { var on = ' oninput="ttSet(' + i + ',\'' + f[0] + '\',this.value)"'; return f[2] ? '<textarea rows="2" placeholder="' + f[1] + '"' + on + '>' + esc(r[f[0]]) + '</textarea>' : '<input placeholder="' + f[1] + '"' + on + ' value="' + esc(r[f[0]]) + '">'; }).join('') + '</div>';
+  }).join('');
+}
+function ttSet(i, k, v) { ttRows[i][k] = v; ttSync(); }
+function ttAdd() { if (ttRows.length >= 6) { alert('Mẫu in tối đa 6 dòng.'); return; } ttRows.push(ttBlank()); ttRender(); ttSync(); }
+function ttDel(i) { ttRows.splice(i, 1); ttRender(); ttSync(); }
+function ttSync() {
+  if (manual) return;
+  ls('bh_ttShop', $('ttShop').value);
+  var v = function (id) { return esc($(id).value.trim()); }, hm = $('ttHour').value;
+  var h = '<div class="fr"><table class="hd3"><colgroup><col style="width:18%"><col style="width:64%"><col style="width:18%"></colgroup><tr><td><img src="' + LOGO2 + '"></td><td class="ttl">BIÊN BẢN GHI NHẬN TÌNH TRẠNG HÀNG HÓA</td><td>Ngày lập: ' + ($('ttDate').value ? dmy($('ttDate').value) : '') + (hm ? '<br>Giờ: ' + esc(hm) : '') + '</td></tr></table>';
+  h += '<div class="ln">SIÊU THỊ: ' + v('ttShop') + '</div><table class="pp"><colgroup><col style="width:24%"><col style="width:7%"><col style="width:14%"><col style="width:12%"><col></colgroup>';
+  [[1, 'Quản Lý Siêu Thị'], [2, 'Nhân Viên AIO'], [3, 'Nhân viên sau bán hàng/Nhân viên giao hàng (nếu hàng giao tại nhà)']].forEach(function (p) {
+    var role = p[0] === 3 ? p[1] : ($('ttR' + p[0]).value.trim() || p[1]);
+    h += '<tr><td>' + esc(role) + '</td><td>MSNV:</td><td>' + v('ttM' + p[0]) + '</td><td>Họ &amp; Tên:</td><td>' + v('ttN' + p[0]) + '</td></tr>';
+  });
+  h += '</table><div class="ln" style="border-top:1px solid #000">Chúng tôi cùng thống nhất ghi nhận tình trạng hàng hóa như sau:</div>';
+  h += '<table class="it"><colgroup><col style="width:15%"><col style="width:7%"><col style="width:19%"><col style="width:20%"><col style="width:20%"><col style="width:9%"><col style="width:10%"></colgroup>';
+  h += '<tr><th rowspan="2">Tên hàng hóa</th><th rowspan="2">Số lượng</th><th rowspan="2">Mô tả tình trạng hàng hóa</th><th rowspan="2">Nguyên nhân</th><th rowspan="2">Hướng đề nghị xử lý</th><th colspan="2" style="font-size:.85em">Thông tin Hóa đơn xuất bán<br>nếu hàng đã đem giao cho khách</th></tr><tr><th style="font-size:.85em">Số hóa đơn</th><th style="font-size:.85em">Ngày hóa đơn</th></tr>';
+  for (var i = 0; i < Math.max(4, ttRows.length); i++) {
+    var r = ttRows[i] || ttBlank();
+    h += '<tr><td class="l">' + esc(r.t) + '</td><td>' + esc(r.sl) + '</td><td>' + esc(r.tt) + '</td><td>' + esc(r.nn) + '</td><td>' + esc(r.dn) + '</td><td>' + esc(r.hd) + '</td><td>' + esc(r.nhd) + '</td></tr>';
+  }
+  h += '</table><div class="sig">';
+  [['NHÂN VIÊN KHO', 2], ['QLST/TC', 1], ['NHÂN VIÊN SAU BÁN HÀNG', 3]].forEach(function (g) { h += '<div>' + g[0] + '<div class="sp"></div><div class="nm">' + ($('ttShowSign').checked ? v('ttN' + g[1]) : '') + '</div></div>'; });
+  $('ttOut').innerHTML = h + '</div></div>'; autoFit();
+}
 </script>
 </body>
 </html>

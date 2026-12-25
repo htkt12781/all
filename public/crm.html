@@ -22,10 +22,16 @@ input:focus{outline:none;border-color:#0f766e;box-shadow:0 0 0 3px #ccfbf1}
 .gr b{color:#64748b;font-weight:400;display:block;font-size:11px}
 .bd{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:4px}
 .ok{background:#d1fae5;color:#047857}.bad{background:#fee2e2;color:#b91c1c}.mo{background:#dbeafe;color:#1d4ed8}.tl{background:#fef3c7;color:#b45309}.gy{background:#e2e8f0;color:#475569}
+.lk{position:fixed;inset:0;background:#eef2f7;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.lk .box{width:100%;max-width:320px;text-align:center}
+.lk h2{font-size:18px;color:#0f766e;margin-bottom:10px}
+.lk input{text-align:center;letter-spacing:6px;font-size:22px}
+.lk button{margin-top:10px;width:100%;padding:12px;border:0;border-radius:10px;background:#0f766e;color:#fff;font-size:16px;font-weight:700}
 .ft{font-size:12px;color:#64748b;margin-top:6px;line-height:1.4}
 </style>
 </head>
 <body>
+<div class="lk" id="lk"><div class="box"><h2>🔒 CRM khách hàng</h2><input id="pin" type="password" inputmode="numeric" placeholder="Nhập mã khoá" autocomplete="off"><div class="st err" id="pinErr"></div><button id="pinOk">Mở khoá</button></div></div>
 <div class="wrap">
   <h1>👥 CRM khách hàng</h1>
   <div class="box">
@@ -48,14 +54,20 @@ function bh(r){
 }
 function mauTag(m){m=String(m||'');return /trưng bày|đã sd|sử dụng/i.test(m)?'<span class="bd tl">Hàng trưng bày / đã SD</span>':'<span class="bd mo">Phiếu mới (đổi trả)</span>'}
 var seq=0,timer=null;
+function getPin(){try{return sessionStorage.getItem('crm_pin')||''}catch(e){return ''}}
+function unlock(){$('lk').style.display='none';$('q').focus()}
+function tryPin(){var p=$('pin').value.trim();if(!p)return;if(p!=='161616'){$('pinErr').textContent='Sai mã khoá';$('pin').value='';return}try{sessionStorage.setItem('crm_pin',p)}catch(e){}window._pin=p;$('pinErr').textContent='';unlock()}
+window._pin=getPin();if(window._pin)unlock();
+$('pinOk').onclick=tryPin;$('pin').onkeydown=function(e){if(e.key==='Enter')tryPin()};
 async function find(){
   var q=$('q').value.trim(),my=++seq;
   if(q.length<3){$('list').innerHTML='';$('st').className='st';$('st').textContent='Nhập số điện thoại hoặc tên khách để tra cứu.';return}
   $('st').className='st';$('st').textContent='Đang tìm...';
   try{
-    var api=cfg().apiUrl||DEF_API,u=api+(api.indexOf('?')>=0?'&':'?')+'action=crmfind&q='+encodeURIComponent(q)+'&t='+Date.now();
+    var api=cfg().apiUrl||DEF_API,u=api+(api.indexOf('?')>=0?'&':'?')+'action=crmfind&q='+encodeURIComponent(q)+'&pin='+encodeURIComponent(window._pin||'')+'&t='+Date.now();
     var r=await fetch(u),t=await r.text(),j;try{j=JSON.parse(t)}catch(e){throw new Error('Apps Script trả về trang lỗi (chưa Deploy New version hoặc chưa cấp quyền)')}
     if(my!==seq)return;
+    if(j.code==='pin'){try{sessionStorage.removeItem('crm_pin')}catch(e){}window._pin='';$('lk').style.display='flex';$('pin').value='';$('pinErr').textContent='Sai mã khoá';$('pin').focus();return}
     if(j.status!=='ok')throw new Error(j.message||'Lỗi không rõ');
     render(j.rows||[]);
   }catch(e){if(my!==seq)return;$('list').innerHTML='';$('st').className='st err';$('st').textContent='Lỗi: '+String(e.message||e).slice(0,160)}
@@ -73,7 +85,6 @@ function render(rows){
   }).join('');
 }
 $('q').oninput=function(){clearTimeout(timer);timer=setTimeout(find,400)};
-$('q').focus();
 </script>
 </body>
 </html>
