@@ -24,11 +24,13 @@ code{background:#eef1f6;padding:2px 6px;border-radius:6px;font-size:12px;word-br
   </div>
   <div class="card"><b>Để in không hiện hộp thoại</b>, mở trang này bằng shortcut Chrome có thêm cờ:<br>
     <code>chrome.exe --kiosk-printing --app=<span id="me"></span></code><br>
-    <span style="color:#5b6679">Máy in mặc định phải là Brother, khổ giấy A5 hoặc để Chrome tự chọn theo phiếu.</span></div>
+    <span style="color:#5b6679">Máy in phải đặt đúng khổ giấy của cửa sổ này (A5 hoặc A4).</span></div>
   <div class="card"><b>Đã xử lý gần đây</b><ul id="log"><li style="color:#8a94a6">Chưa có phiếu nào</li></ul></div>
 </div>
 <iframe id="pf" title="in"></iframe>
 <script>
+var GIAY = (new URLSearchParams(location.search).get('giay') || '').toLowerCase();
+function khoGiay(job) { var p = {}; try { p = JSON.parse(job.payload); } catch (e) { } return (p.doc && p.doc !== 'bh') || p.paper === 'a4fit' || p.paper === 'a4top' ? 'a4' : 'a5'; }
 var $ = function (i) { return document.getElementById(i); }, busy = false, polling = false, timer = null, wd = null, cur = null;
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { return ''; } }
 function api() { var u = ls('hi_api'); if (!u) { try { u = (JSON.parse(localStorage.getItem('tv_cfg_v2') || '{}').apiUrl || ''); } catch (e) { } } return String(u || '').trim(); }
@@ -54,8 +56,9 @@ async function poll1() {
     var r = await fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + 'action=pending&t=' + Date.now());
     var j = JSON.parse(await r.text());
     if (!j.jobs) throw new Error('Apps Script chưa cập nhật Code.gs mới');
-    if (!j.jobs.length) { setSt('✓ Sẵn sàng, đang chờ phiếu...', 'ok'); return; }
-    var job = j.jobs[0], c = await post({ action: 'printstate', id: job.id, state: 'DangIn' });
+    var mine = j.jobs.filter(function (x) { return !GIAY || khoGiay(x) === GIAY; }), other = j.jobs.length - mine.length;
+    if (!mine.length) { setSt('✓ Sẵn sàng, đang chờ phiếu' + (GIAY ? ' ' + GIAY.toUpperCase() : '') + '...' + (other ? ' (có ' + other + ' phiếu khổ ' + (GIAY === 'a4' ? 'A5' : 'A4') + ' chờ cửa sổ kia)' : ''), 'ok'); return; }
+    var job = mine[0], c = await post({ action: 'printstate', id: job.id, state: 'DangIn' });
     if (!c.claimed) return;        // máy khác đã nhận
     runJob(job);
   } catch (e) { setSt('Mất kết nối: ' + String(e.message || e).slice(0, 80), 'err'); }
@@ -66,7 +69,7 @@ function runJob(job) {
   setSt('Đang in phiếu ' + (p.name || p.product || job.id) + '...', 'run');
   try { localStorage.setItem('bh_api', api()); } catch (e) { }
   logAdd((p.name || p.product || job.id) + ' (đang gửi tới máy in)', true);
-  location.href = 'baohanh.html?autoprint=1&back=hangin.html&jid=' + encodeURIComponent(job.id) + '&job=' + encodeURIComponent(job.payload);
+  location.href = 'baohanh.html?autoprint=1&back=' + encodeURIComponent('hangin.html' + (GIAY ? '?giay=' + GIAY : '')) + '&jid=' + encodeURIComponent(job.id) + '&job=' + encodeURIComponent(job.payload);
 }
 async function finish(ok, note) {
   clearTimeout(wd); var job = cur; cur = null;
@@ -77,5 +80,6 @@ async function finish(ok, note) {
 }
 window.addEventListener('message', function (e) { if (e.data && e.data.bhPrinted && busy && cur) finish(true, ''); });
 function start() { clearInterval(timer); if (!api()) { setSt('Chưa cấu hình link Web App', 'off'); return; } $('cfg').style.display = api() && ls('hi_api') ? 'none' : ''; poll(); timer = setInterval(poll, 3000); }
-$('me').textContent = location.href.replace(/[?#].*$/, ''); $('api').value = ls('hi_api'); start();
+$('me').textContent = location.href.replace(/#.*$/, '');
+if (GIAY) { document.title = 'Hàng chờ in ' + GIAY.toUpperCase(); document.querySelector('h1').textContent = '🖨️ Hàng chờ in khổ ' + GIAY.toUpperCase(); } $('api').value = ls('hi_api'); start();
 </script></body></html>
