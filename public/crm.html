@@ -31,11 +31,12 @@ input:focus{outline:none;border-color:#0f766e;box-shadow:0 0 0 3px #ccfbf1}
 </style>
 </head>
 <body>
-<div class="lk" id="lk"><div class="box"><h2>🔒 CRM khách hàng</h2><input id="pin" type="password" inputmode="numeric" placeholder="Nhập mã khoá" autocomplete="off"><div class="st err" id="pinErr"></div><button id="pinOk">Mở khoá</button></div></div>
+<div class="lk" id="lk"><div class="box"><h2>🔒 CRM khách hàng</h2><input id="nv" inputmode="numeric" placeholder="MSNV" autocomplete="username"><input id="pin" type="password" inputmode="numeric" placeholder="Mã riêng" autocomplete="off" style="margin-top:8px"><div class="st err" id="pinErr"></div><button id="pinOk">Đăng nhập</button></div></div>
 <div class="wrap">
   <h1>👥 CRM khách hàng</h1>
   <div class="box">
     <input id="q" type="search" placeholder="Nhập số điện thoại hoặc tên khách (tối thiểu 3 ký tự)" autocomplete="off">
+    <div class="st">Chỉ hiện khách do bạn bán. <a href="#" id="out">Đăng xuất</a></div>
     <div class="st" id="st">Nhập số điện thoại hoặc tên khách để tra cứu.</div>
   </div>
   <div id="list"></div>
@@ -54,26 +55,28 @@ function bh(r){
 }
 function mauTag(m){m=String(m||'');return /trưng bày|đã sd|sử dụng/i.test(m)?'<span class="bd tl">Hàng trưng bày / đã SD</span>':'<span class="bd mo">Phiếu mới (đổi trả)</span>'}
 var seq=0,timer=null;
-function getPin(){try{return sessionStorage.getItem('crm_pin')||''}catch(e){return ''}}
-function unlock(){$('lk').style.display='none';$('q').focus()}
-function tryPin(){var p=$('pin').value.trim();if(!p)return;if(p!=='161616'){$('pinErr').textContent='Sai mã khoá';$('pin').value='';return}try{sessionStorage.setItem('crm_pin',p)}catch(e){}window._pin=p;$('pinErr').textContent='';unlock()}
-window._pin=getPin();if(window._pin)unlock();
-$('pinOk').onclick=tryPin;$('pin').onkeydown=function(e){if(e.key==='Enter')tryPin()};
+function lay(){try{return JSON.parse(sessionStorage.getItem('crm_nv')||'null')}catch(e){return null}}
+var me=lay();
+function hien(){$('lk').style.display=me?'none':'flex'}
+function thoat(msg){me=null;try{sessionStorage.removeItem('crm_nv')}catch(e){}$('list').innerHTML='';$('q').value='';$('pin').value='';$('pinErr').textContent=msg||'';hien()}
+function dangNhap(){var m=$('nv').value.trim(),p=$('pin').value.trim();if(!m||!p){$('pinErr').textContent='Nhập MSNV và mã riêng';return}me={m:m,p:p};try{sessionStorage.setItem('crm_nv',JSON.stringify(me))}catch(e){}$('pinErr').textContent='';hien();$('st').className='st';$('st').textContent='Nhập số điện thoại hoặc tên khách của bạn.';$('q').focus()}
+$('pinOk').onclick=dangNhap;$('pin').onkeydown=function(e){if(e.key==='Enter')dangNhap()};$('out').onclick=function(e){e.preventDefault();thoat('')};hien();
 async function find(){
   var q=$('q').value.trim(),my=++seq;
   if(q.length<3){$('list').innerHTML='';$('st').className='st';$('st').textContent='Nhập số điện thoại hoặc tên khách để tra cứu.';return}
   $('st').className='st';$('st').textContent='Đang tìm...';
   try{
-    var api=cfg().apiUrl||DEF_API,u=api+(api.indexOf('?')>=0?'&':'?')+'action=crmfind&q='+encodeURIComponent(q)+'&pin='+encodeURIComponent(window._pin||'')+'&t='+Date.now();
+    var api=cfg().apiUrl||DEF_API,u=api+(api.indexOf('?')>=0?'&':'?')+'action=crmfind&q='+encodeURIComponent(q)+'&msnv='+encodeURIComponent((me||{}).m||'')+'&ma='+encodeURIComponent((me||{}).p||'')+'&t='+Date.now();
     var r=await fetch(u),t=await r.text(),j;try{j=JSON.parse(t)}catch(e){throw new Error('Apps Script trả về trang lỗi (chưa Deploy New version hoặc chưa cấp quyền)')}
     if(my!==seq)return;
-    if(j.code==='pin'){try{sessionStorage.removeItem('crm_pin')}catch(e){}window._pin='';$('lk').style.display='flex';$('pin').value='';$('pinErr').textContent='Sai mã khoá';$('pin').focus();return}
+    if(j.code==='login'){thoat(j.message);return}
     if(j.status!=='ok')throw new Error(j.message||'Lỗi không rõ');
+    if(!j.ten)throw new Error('Apps Script chưa cập nhật Code.gs mới');
     render(j.rows||[]);
   }catch(e){if(my!==seq)return;$('list').innerHTML='';$('st').className='st err';$('st').textContent='Lỗi: '+String(e.message||e).slice(0,160)}
 }
 function render(rows){
-  $('st').className='st';$('st').textContent=rows.length?('Tìm thấy '+rows.length+' phiếu (mới nhất trước)'+(rows.length>=40?' · chỉ hiện 40 phiếu mới nhất':'')):'Không tìm thấy khách phù hợp.';
+  $('st').className='st';$('st').textContent=rows.length?('Tìm thấy '+rows.length+' phiếu (mới nhất trước)'+(rows.length>=40?' · chỉ hiện 40 phiếu mới nhất':'')):'Không tìm thấy khách nào do bạn bán khớp từ khóa này.';
   $('list').innerHTML=rows.map(function(r){
     var b=bh(r),tel=String(r.sdt||'').replace(/\D/g,'');
     return '<div class="cu'+(b.het?' het':'')+'"><div class="hd"><div class="nm">'+esc(r.ten||'(chưa nhập tên)')+'</div><div class="ph">'+(tel?'<a href="tel:'+tel+'">📞 '+esc(r.sdt)+'</a>':'')+'</div></div>'+

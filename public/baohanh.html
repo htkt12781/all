@@ -172,6 +172,7 @@ if(d.body)build();else d.addEventListener('DOMContentLoaded',build)})();
     <button type="button" id="tNew" onclick="setTpl('new')">Bảo hành đổi trả (mới)</button>
   </div>
 
+  <div class="fg bhOnly"><label for="inMsnv">MSNV người bán (để tra cứu khách trong CRM)</label><input id="inMsnv" inputmode="numeric" placeholder="VD: 12345" oninput="sync()"></div>
   <div class="fg"><label for="inName">Họ tên khách hàng</label><input id="inName" placeholder="VD: Nguyễn Văn A" oninput="sync()"></div>
   <div class="r2">
     <div class="fg"><label for="inPhone">Số điện thoại</label><input id="inPhone" inputmode="tel" placeholder="0909xxxxxx" oninput="sync()"></div>
@@ -409,7 +410,7 @@ function sync() {
   $('oPol').innerHTML = T.body(mo, expTxt);
   $('oHot').textContent = $('inHot').value || DEFAULT_HOT;
   var st = $('inStaff').value.trim(); $('oStaff').textContent = st; $('oStaff').classList.toggle('hidden', !st);
-  ['inShop', 'inHot', 'inStaff', 'inQr'].forEach(function (k) { ls('bh_' + k, $(k).value); });
+  ['inShop', 'inHot', 'inStaff', 'inQr', 'inMsnv'].forEach(function (k) { ls('bh_' + k, $(k).value); });
   drawQr(); autoFit();
 }
 function autoFit() {
@@ -435,7 +436,7 @@ function resetForm() {
 }
 // ===== Khởi tạo: nhận dữ liệu từ POS qua địa chỉ (?sp=&gia=&ten=&sdt=) =====
 (function () {
-  ['inShop', 'inHot', 'inStaff', 'inQr'].forEach(function (k) { var v = ls('bh_' + k); if (v) $(k).value = v; });
+  ['inShop', 'inHot', 'inStaff', 'inQr', 'inMsnv'].forEach(function (k) { var v = ls('bh_' + k); if (v) $(k).value = v; });
   if (!$('inHot').value) $('inHot').value = DEFAULT_HOT;
   $('inApi').value = ls('bh_api') || '';
   var q = new URLSearchParams(location.search);
@@ -447,7 +448,7 @@ function resetForm() {
   var job = null;
   try { if (q.get('job')) job = JSON.parse(q.get('job')); } catch (e) { job = null; }
   if (job) {
-    var map = { name: 'inName', phone: 'inPhone', date: 'inDate', product: 'inProduct', price: 'inPrice', mode: 'inMode', months: 'inMonths', exp: 'inExp', acc: 'inAcc', install: 'inInstall', shop: 'inShop', hot: 'inHot', staff: 'inStaff', qr: 'inQr' };
+    var map = { msnv: 'inMsnv', name: 'inName', phone: 'inPhone', date: 'inDate', product: 'inProduct', price: 'inPrice', mode: 'inMode', months: 'inMonths', exp: 'inExp', acc: 'inAcc', install: 'inInstall', shop: 'inShop', hot: 'inHot', staff: 'inStaff', qr: 'inQr' };
     Object.keys(map).forEach(function (k) { if (job[k] != null) $(map[k]).value = job[k]; });
     window.__job = job;
     if (job.dd != null) $('inDelDate').value = job.dd; if (job.dt != null) $('inDelTime').value = job.dt;
@@ -499,7 +500,7 @@ function crmCollect() {
     action: 'crm', hoTen: $('inName').value.trim(), sdt: $('inPhone').value.trim(), sanPham: tpl === 'new' ? $('inProduct').value.trim() : '',
     giaBan: Number($('inPrice').value.replace(/\D/g, '')) || 0, ngayMua: dmy($('inDate').value), soThang: mo,
     ngayHetHan: dmy(exp), mauPhieu: tpl === 'new' ? 'Bảo hành đổi trả (mới)' : 'Hàng đã SD & trưng bày',
-    phuKien: $('inAcc').value.trim(), vatTu: $('inInstall').value.trim(), nhanVien: $('inStaff').value.trim(), cuaHang: $('inShop').value.trim(),
+    phuKien: $('inAcc').value.trim(), vatTu: $('inInstall').value.trim(), nhanVien: $('inStaff').value.trim(), msnv: $('inMsnv').value.replace(/\D/g, ''), cuaHang: $('inShop').value.trim(),
     giaoLuc: $('inDelTime').value ? dmy($('inDelDate').value || today()) + ' ' + $('inDelTime').value : ''
   };
   d.maPhieu = 'BH' + Date.now().toString(36).toUpperCase();
@@ -539,7 +540,7 @@ window.addEventListener('afterprint', function () {
 // ===== Gửi phiếu sang máy tính ở quầy để tự in (hàng chờ in) =====
 function jobCollect() {
   var o = { tpl: tpl, doc: doc, paper: $('inPaper').value, dd: $('inDelDate').value, dt: $('inDelTime').value, bb: bbVals(), bq: doc === 'bq' ? bqVals() : null, tt: doc === 'tt' ? ttVals() : null };
-  [['name', 'inName'], ['phone', 'inPhone'], ['date', 'inDate'], ['product', 'inProduct'], ['price', 'inPrice'], ['mode', 'inMode'], ['months', 'inMonths'], ['exp', 'inExp'], ['acc', 'inAcc'], ['install', 'inInstall'], ['shop', 'inShop'], ['hot', 'inHot'], ['staff', 'inStaff'], ['qr', 'inQr']].forEach(function (p) { o[p[0]] = $(p[1]).value; });
+  [['msnv', 'inMsnv'], ['name', 'inName'], ['phone', 'inPhone'], ['date', 'inDate'], ['product', 'inProduct'], ['price', 'inPrice'], ['mode', 'inMode'], ['months', 'inMonths'], ['exp', 'inExp'], ['acc', 'inAcc'], ['install', 'inInstall'], ['shop', 'inShop'], ['hot', 'inHot'], ['staff', 'inStaff'], ['qr', 'inQr']].forEach(function (p) { o[p[0]] = $(p[1]).value; });
   return o;
 }
 async function sendQueue() {
