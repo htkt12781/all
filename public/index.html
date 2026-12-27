@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B6B5F">
+<meta name="theme-color" content="#0A58CA">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.svg">
@@ -46,34 +46,50 @@ input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;pad
 .err{color:var(--red);font-size:13px;margin-top:8px;min-height:18px}
 .ok{color:var(--teal);font-size:13px;margin-top:8px}
 .hidden{display:none!important}
+
+:root{--bg:#F3F6FB;--ink:#0F172A;--mute:#475569;--line:#E2E8F0;--teal:#0A58CA;--tealbg:#E7F0FF;--brand:#0A58CA;--brand2:#0847A6;--sun:#FFD400}
+#home{padding:0 0 calc(24px + env(safe-area-inset-bottom))}
+.top{background:var(--brand);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 20px 45px;border-radius:0 0 28px 28px;}
+.top .sub{color:#DBEAFE;font-size:15px}h1{font-size:28px}
+.gear{width:48px;height:48px;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:14px;display:grid;place-items:center}
+.tiles{grid-template-columns:1fr 1fr;margin:-30px 16px 0;gap:14px}
+.tile{border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 20px -12px rgba(15,23,42,.35);padding:20px;color:var(--ink);transition:transform .15s}
+.tile:active{transform:scale(.97)}.tile:focus-visible,.gear:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.tile .ic{background:var(--tealbg);color:var(--brand)}
+.tile .tx{flex:1;min-width:0}.tile b{font-size:19px;line-height:1.3}.tile span.d{font-size:14px;line-height:1.45;color:var(--mute)}
+.go{color:#94A3B8;display:grid}
+.hero,.wide{grid-column:1/-1}
+.hero{min-height:148px;border:2px solid var(--brand)}.hero .ic{width:76px;height:76px;border-radius:22px;background:var(--brand);color:#fff}.hero b{font-size:23px}
+.half{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:14px;min-height:178px;padding:18px}
+.wide{min-height:104px}.wide .ic{background:#FFF4BF;color:#7A5B00}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}}
 </style>
 </head>
 <body>
 <div id="home">
-  <div class="bar">
-    <div><h1>Bill &amp; POS</h1><p class="sub">Chọn công cụ làm việc</p></div>
-    <button class="gear" id="gear" aria-label="Cài đặt">⚙️</button>
-  </div>
+  <header class="top">
+    <div class="bar">
+      <div><h1>Bill &amp; POS</h1><p class="sub">Chọn công cụ làm việc</p></div>
+      <button class="gear" id="gear" aria-label="Cài đặt"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+    </div>
+  </header>
   <div class="tiles">
-    <button class="tile" data-go="bill" style="display:none">
-      <span class="ic" style="background:var(--tealbg);color:var(--teal)"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
-      <span><b>Chụp Ảnh</b><span class="d">Chụp bill, theo dõi đơn giao và hàng tặng</span></span>
+    <button class="tile" data-go="bill" style="display:none"></button>
+    <button class="tile hero" data-go="pos">
+      <span class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8 6.5h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h7"/></svg></span>
+      <span class="tx"><b>POS bán hàng</b><span class="d">Trả góp · Bảo hiểm · Thay lõi · So giá</span></span><span class="go"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span>
     </button>
-    <button class="tile" data-go="pos">
-      <span class="ic" style="background:var(--bluebg);color:var(--blue)"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 10h2M12 10h2M16 10h0M8 14h2M12 14h2M16 14h0M8 18h8"/></svg></span>
-      <span><b>POS</b><span class="d">Tư vấn trả góp, bảo hiểm, thay lõi, so sánh giá</span></span>
+    <button class="tile half" data-go="bh">
+      <span class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg></span>
+      <span class="tx"><b>In nhanh</b><span class="d">Biên bản, báo giá, tình trạng hàng</span></span>
     </button>
-    <button class="tile" data-go="bh">
-      <span class="ic" style="background:var(--tealbg);color:var(--teal)"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
-      <span><b>In nhanh</b><span class="d">Biên bản nhận hàng A4, báo giá A4</span></span>
+    <button class="tile half" data-go="crm">
+      <span class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M17.8 14.8c2 .7 3.3 2.500 3.7 5.200"/></svg></span>
+      <span class="tx"><b>CRM khách</b><span class="d">Tìm theo SĐT hoặc tên</span></span>
     </button>
-    <button class="tile" data-go="crm">
-      <span class="ic" style="background:var(--bluebg);color:var(--blue);font-size:30px;line-height:1">👥</span>
-      <span><b>CRM</b><span class="d">Tra cứu khách theo SĐT hoặc tên</span></span>
-    </button>
-    <button class="tile" data-go="code">
-      <span class="ic" style="background:var(--bluebg);color:var(--blue);font-size:30px;line-height:1">⚡</span>
-      <span><b>Code nhanh</b><span class="d">Tra code dịch vụ theo loại sản phẩm, bấm Copy</span></span>
+    <button class="tile wide" data-go="code">
+      <span class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.500 13.500H11L10 22l9-12h-6.500L13 2Z"/></svg></span>
+      <span class="tx"><b>Code nhanh</b><span class="d">Tra mã dịch vụ, bấm Copy</span></span><span class="go"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span>
     </button>
   </div>
 </div>
