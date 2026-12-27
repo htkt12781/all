@@ -148,18 +148,6 @@ body[data-doc=tt] .bhOnly,body[data-doc=tt] .bbOnly,body[data-doc=tt] .bqOnly{di
 </style>
 </head>
 <body data-doc="bh">
-<script id="pinGate">
-(function(){var K='tv_lock_ok',PIN='161616';
-function ok(){try{return sessionStorage.getItem(K)===PIN}catch(e){return false}}
-if(ok()||!/[?&]menu=1/.test(location.search))return;
-var d=document,st=d.createElement('style');
-st.textContent='#pgLock{position:fixed;inset:0;background:#eef2f7;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:Arial,sans-serif}#pgLock div{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:320px;text-align:center;box-shadow:0 2px 12px rgba(15,23,42,.12)}#pgLock h2{font-size:18px;color:#0f766e;margin-bottom:10px}#pgLock input{width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:22px;text-align:center;letter-spacing:6px}#pgLock button{margin-top:10px;width:100%;padding:12px;border:0;border-radius:10px;background:#0f766e;color:#fff;font-size:16px;font-weight:700}#pgLock p{color:#b91c1c;font-size:12px;min-height:16px;margin-top:6px}';
-function build(){if(d.getElementById('pgLock'))return;var o=d.createElement('div');o.id='pgLock';o.innerHTML='<div><h2>\ud83d\udd12 Nh\u1eadp m\u00e3 kho\u00e1</h2><input id="pgPin" type="password" inputmode="numeric" autocomplete="off"><p id="pgErr"></p><button id="pgOk">M\u1edf kho\u00e1</button></div>';
-d.head.appendChild(st);d.body.appendChild(o);var i=d.getElementById('pgPin');
-function go(){if(i.value.trim()===PIN){try{sessionStorage.setItem(K,PIN)}catch(e){}o.remove()}else{d.getElementById('pgErr').textContent='Sai m\u00e3 kho\u00e1';i.value=''}}
-d.getElementById('pgOk').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};i.focus()}
-if(d.body)build();else d.addEventListener('DOMContentLoaded',build)})();
-</script>
 
 
 <div class="panel">
@@ -345,7 +333,7 @@ var TPL = {
   used: {
     title: 'CHÍNH SÁCH BẢO HÀNH<br>HÀNG ĐÃ SỬ DỤNG &amp; TRƯNG BÀY BỎ MẪU',
     sub: '(ÁP DỤNG TỪ 10.04.2024)',
-    showProduct: false,
+    showProduct: true,
     body: function () {
       return '' +
         '<p class="h">♥ Sản phẩm lỗi 07 ngày đầu tiên</p>' +
@@ -497,7 +485,7 @@ function crmCollect() {
   var mode = $('inMode').value, mo = mode === 'm' ? (parseInt($('inMonths').value, 10) || 0) : '';
   var exp = mode === 'd' ? $('inExp').value : ((mo > 0 && $('inDate').value) ? addMonths($('inDate').value, mo) : '');
   var d = {
-    action: 'crm', hoTen: $('inName').value.trim(), sdt: $('inPhone').value.trim(), sanPham: tpl === 'new' ? $('inProduct').value.trim() : '',
+    action: 'crm', hoTen: $('inName').value.trim(), sdt: $('inPhone').value.trim(), sanPham: $('inProduct').value.trim(),
     giaBan: Number($('inPrice').value.replace(/\D/g, '')) || 0, ngayMua: dmy($('inDate').value), soThang: mo,
     ngayHetHan: dmy(exp), mauPhieu: tpl === 'new' ? 'Bảo hành đổi trả (mới)' : 'Hàng đã SD & trưng bày',
     phuKien: $('inAcc').value.trim(), vatTu: $('inInstall').value.trim(), nhanVien: $('inStaff').value.trim(), msnv: $('inMsnv').value.replace(/\D/g, ''), cuaHang: $('inShop').value.trim(),
@@ -622,7 +610,7 @@ function setDoc(d, silent) {
   $('pTitle').textContent = { bh: '🧾 Phiếu bảo hành A5', bb: '🖨️ In nhanh · Biên bản A4', bq: '🖨️ In nhanh · Báo giá A4', tt: '🖨️ In nhanh · Tình trạng hàng hóa A4 ngang' }[d];
   $('btnPrint').textContent = d === 'bh' ? '🖨️ In A5' : '🖨️ In A4';
   applyPaper();
-  if (d === 'tt') { ttSync(); if (!ttStaff.length) ttLoadStaff(); } else if (d === 'bb') bbSync(); else if (d === 'bq') bqSync(); else if (!silent) sync();
+  if (d === 'tt') { ttSync(); if (!ttStaff.length && !window.__job) ttLoadStaff(true); } else if (d === 'bb') bbSync(); else if (d === 'bq') bqSync(); else if (!silent) sync();
 }
 
 // ===== Thông báo LINE (cấu hình trong Cài đặt POS) =====
@@ -739,11 +727,9 @@ function ttFillList() {
   $('ttNameList').innerHTML = ttStaff.map(function (x) { return '<option value="' + esc(x.ten) + '">'; }).join('');
   $('ttStaffMsg').textContent = ttStaff.length ? 'Đã có ' + ttStaff.length + ' nhân viên.' : 'Chưa có danh sách, có thể gõ tay.';
 }
-async function ttLoadStaff() {
-  var url = crmApi(), pin = ''; try { pin = sessionStorage.getItem('tv_lock_ok') || ''; } catch (e) { }
+async function ttLoadStaff(auto) {
+  var url = crmApi(), pin = '161616';
   if (!url) url = 'https://script.google.com/macros/s/AKfycbzt6id01OqIbtelX27YEPcOdAYNdN2lS7FcPEM0uDcNalHZ1xOtGWSMDOTTTvCKx0uq/exec';
-  if (!pin) pin = prompt('Nhập mã khoá để tải danh sách nhân viên') || '';
-  if (!pin) return;
   $('ttStaffMsg').textContent = 'Đang tải danh sách...';
   try {
     var r = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'action=staff&pin=' + encodeURIComponent(pin) + '&t=' + Date.now());
