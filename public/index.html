@@ -87,6 +87,10 @@ input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;pad
       <span class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M17.8 14.8c2 .7 3.3 2.500 3.7 5.200"/></svg></span>
       <span class="tx"><b>CRM khách</b><span class="d">Tìm theo SĐT hoặc tên</span></span>
     </button>
+    <button class="tile wide" data-go="gh">
+      <span class="ic" style="background:#E7F0FF;color:#0A58CA"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg></span>
+      <span class="tx"><b>Phiếu giao hàng</b><span class="d">In nhiệt 80mm, nhắc hẹn qua LINE</span></span><span class="go"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span>
+    </button>
     <button class="tile wide" data-go="code">
       <span class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.500 13.500H11L10 22l9-12h-6.500L13 2Z"/></svg></span>
       <span class="tx"><b>Code nhanh</b><span class="d">Tra mã dịch vụ, bấm Copy</span></span><span class="go"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span>
@@ -131,7 +135,7 @@ input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;pad
 var $=function(i){return document.getElementById(i)};
 function cfg(){try{return JSON.parse(localStorage.getItem('tv_cfg_v2')||'{}')}catch(e){return {}}}
 function pwd(){return cfg().password||'1234'}
-var APPS={bill:{t:'Chụp Ảnh',u:'/bill.html'},pos:{t:'POS',u:'/pos.html'},bh:{t:'In nhanh',u:'/baohanh.html?menu=1'},code:{t:'Code nhanh',u:'/codenhanh.html'},crm:{t:'CRM',u:'/crm.html'}};
+var APPS={bill:{t:'Chụp Ảnh',u:'/bill.html'},pos:{t:'POS',u:'/pos.html'},bh:{t:'In nhanh',u:'/baohanh.html?menu=1'},code:{t:'Code nhanh',u:'/codenhanh.html'},crm:{t:'CRM',u:'/crm.html'},gh:{t:'Phiếu giao hàng',u:'/giaohang.html'}};
 var cur=null,afterUnlock=null;
 function setupDone(){try{return localStorage.getItem('tv_setup_done')==='1'}catch(e){return true}}
 function open(k,q){if(!setupDone()&&!/settings=1/.test(q||'')){openSettings();return}cur=k;$('vtitle').textContent=APPS[k].t;$('frame').src=APPS[k].u+(q||'');$('view').classList.add('on');try{history.replaceState(null,'','#'+k)}catch(e){}}
