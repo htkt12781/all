@@ -45,12 +45,12 @@ button.main{background:#0A58CA;color:#fff}
   <form class="card" id="f" onsubmit="return false">
     <label for="shop">Cửa hàng</label><input id="shop">
     <div class="two">
-      <div><label for="staff">Nhân viên bán</label><input id="staff"></div>
-      <div><label for="msnv">MSNV</label><input id="msnv" inputmode="numeric"></div>
+      <div><label for="staff">Nhân viên bán</label><input id="staff" autocomplete="off"></div>
+      <div><label for="msnv">MSNV</label><input id="msnv" inputmode="numeric" autocomplete="off"></div>
     </div>
     <label for="name">Tên khách</label><input id="name">
     <label for="phone">Số điện thoại</label><input id="phone" inputmode="tel">
-    <label for="ht">Hình thức giao</label><select id="ht"><option>Siêu thị đi giao</option><option>Giao tại siêu thị</option></select>
+    <label for="ht">Hình thức giao</label><select id="ht"><option>Siêu thị đi giao</option><option>Giao tại siêu thị</option><option>Giao hàng Tận Tâm</option></select>
     <label for="addr">Địa chỉ giao</label><input id="addr">
     <div class="two">
       <div><label for="gd">Ngày giao</label><input id="gd" type="date"></div>
@@ -79,7 +79,7 @@ button.main{background:#0A58CA;color:#fff}
 (function(){
 var API='https://script.google.com/macros/s/AKfycbzt6id01OqIbtelX27YEPcOdAYNdN2lS7FcPEM0uDcNalHZ1xOtGWSMDOTTTvCKx0uq/exec';
 var $=function(i){return document.getElementById(i)};
-var IDS=['shop','staff','msnv','name','phone','ht','addr','gd','gt','pct','gifts','cod','memo'], KEEP=['shop','staff','msnv'];
+var IDS=['shop','staff','msnv','name','phone','ht','addr','gd','gt','pct','gifts','cod','memo'], KEEP=['shop'];
 var items=[{t:'',sl:'1',g:''}], ma='', sentLine='';
 var job=null; try{var q=new URLSearchParams(location.search).get('job'); if(q) job=JSON.parse(q)}catch(e){}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
@@ -95,6 +95,10 @@ function val(id){return $(id).value.trim()}
 function newMa(){return 'GH'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,4).toUpperCase()}
 function tai(){return $('ht').value==='Giao tại siêu thị'}
 function diaChi(){return tai()?'Tại siêu thị':val('addr')}
+var gioTuDong=false;
+function gioHienTai(){var d=new Date();$('gd').value=today();$('gt').value=pad(d.getHours())+':'+pad(d.getMinutes())}
+// nhận ngay tại siêu thị: lưu là đã giao để không bị báo trễ hẹn
+function giaoNgay(){return tai()&&new Date(val('gd')+'T'+val('gt'))-Date.now()<=15*60000}
 function total(){return items.reduce(function(a,r){return a+num(r.g)*(num(r.sl)||1)},0)}
 function pct(){var n=parseFloat(String($('pct').value).replace(',','.'));return n>0?Math.min(n,100):0}
 function giam(){return Math.round(total()*pct()/100)}
@@ -130,7 +134,7 @@ function render(){
   if(lines().length)h+='<hr><div><b>Quà / phiếu kèm theo:</b></div>'+lines().map(function(s){return '<div>• '+esc(s)+'</div>'}).join('');
   if(num(val('cod')))h+='<hr><div class="row big"><span>Cần thu khi giao</span><span>'+money(num(val('cod')))+'</span></div>';
   if(val('memo'))h+='<hr><div>Ghi chú: '+esc(val('memo'))+'</div>';
-  h+='<hr><div class="c big">Giao hàng tận tâm</div><div class="sign"><div>Người nhận hàng</div><div>Nhân viên giao</div></div>';
+  h+='<hr><div class="sign"><div>Người nhận hàng</div><div>Nhân viên giao</div></div>';
   $('sheet').innerHTML=h;
   // khổ cuộn 80mm: chiều dài trang đúng bằng nội dung
   var mm=Math.max(60,Math.ceil($('sheet').offsetHeight*25.4/96)+1);
@@ -155,7 +159,7 @@ async function post(body){
   return j;
 }
 function save(print){
-  return post({action:'giaohang',maPhieu:ma,hoTen:val('name'),sdt:val('phone'),diaChi:diaChi(),sanPham:collect().product,giaBan:conLai(),ngayMua:dmy(today()),
+  return post({action:'giaohang',maPhieu:ma,hoTen:val('name'),sdt:val('phone'),diaChi:diaChi(),daGiao:giaoNgay(),sanPham:collect().product,giaBan:conLai(),ngayMua:dmy(today()),
     giaoLuc:dmy(val('gd'))+' '+val('gt'),nhanVien:val('staff'),msnv:val('msnv'),cuaHang:val('shop'),mauPhieu:'Phiếu giao hàng',payload:print?JSON.stringify(collect()):''});
 }
 async function line(){
@@ -169,6 +173,7 @@ async function line(){
 }
 var busy=false;
 async function go(print){
+  if(gioTuDong){gioHienTai();render()}
   if(busy||!check())return;busy=true;$('send').disabled=$('local').disabled=true;
   if(!print)window.print();   // mở hộp thoại in ngay khi bấm (điện thoại chặn nếu chờ)
   msg('Đang gửi...','pend');
@@ -180,10 +185,14 @@ $('send').onclick=function(){go(true)};
 $('local').onclick=function(){go(false)};
 $('reset').onclick=function(){
   if(!confirm('Xoá nội dung để làm phiếu mới?'))return;
-  IDS.forEach(function(k){if(KEEP.indexOf(k)<0)$(k).value=''});$('gd').value=today();$('ht').selectedIndex=0;items=[{t:'',sl:'1',g:''}];ma=newMa();sentLine='';$('msg').className='msg';drawItems();render();
+  IDS.forEach(function(k){if(KEEP.indexOf(k)<0)$(k).value=''});$('gd').value=today();$('ht').selectedIndex=0;gioTuDong=false;items=[{t:'',sl:'1',g:''}];ma=newMa();sentLine='';$('msg').className='msg';drawItems();render();
 };
 $('f').addEventListener('input',function(e){
   if(e.target.id==='cod'){var n=num(e.target.value);e.target.value=n?money(n):''}
+  if(e.target.id==='ht'){
+    if(tai()){gioHienTai();gioTuDong=true}else if(gioTuDong){$('gt').value='';gioTuDong=false}
+  }
+  if(e.target.id==='gd'||e.target.id==='gt')gioTuDong=false;
   if(KEEP.indexOf(e.target.id)>=0)ls('gh_'+e.target.id,e.target.value);
   render();
 });
