@@ -62,14 +62,26 @@ input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;pad
 .hero{min-height:148px;border:2px solid var(--brand)}.hero .ic{width:76px;height:76px;border-radius:22px;background:var(--brand);color:#fff}.hero b{font-size:23px}
 .half{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:14px;min-height:178px;padding:18px}
 .wide{min-height:104px}.wide .ic{background:#FFF4BF;color:#7A5B00}
-#qr{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:11}
-#qr.on{display:flex}
-#qrVideo{width:100%;aspect-ratio:1/1;object-fit:cover;background:#000;border-radius:14px}
-#qrMsg{font-size:14px;color:var(--mute);margin-top:10px}
-#qrText{font-size:15px;font-weight:600;word-break:break-all;background:var(--tealbg);border-radius:10px;padding:10px 12px;margin-top:8px;max-height:30vh;overflow:auto}
-#qr .btn{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px;cursor:pointer}
-#qr .btn.gh{border:1px solid var(--line)}#qr label.btn{color:var(--ink);font-size:16px}#qr a.btn{color:#fff;font-size:16px}
-@media (prefers-reduced-motion:reduce){.tile{transition:none}}
+#qr{position:fixed;inset:0;background:#000;display:none;z-index:11;color:#fff}
+#qr.on{display:block}
+#qrView{position:absolute;inset:0;overflow:hidden;touch-action:none}
+#qrVideo{display:block;width:100%;height:100%;object-fit:cover}
+#qrFrame{position:absolute;left:50%;top:42%;width:min(70vw,320px);aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.85);overflow:hidden}
+#qrFrame i{position:absolute;left:8%;right:8%;height:2px;background:var(--sun);box-shadow:0 0 10px var(--sun);animation:qrline 2s ease-in-out infinite alternate}
+@keyframes qrline{from{top:8%}to{top:92%}}
+#qrTop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+#qrTop button{width:48px;height:48px;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:20px}
+#qrTop button.hidden{display:block!important;visibility:hidden}
+#qrTop button[aria-pressed=true]{background:var(--sun)}
+#qrBottom{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;max-height:65vh;overflow:auto;padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
+#qrMsg{font-size:14px;text-align:center;text-shadow:0 1px 3px #000}
+#qrZoom{display:flex;align-items:center;gap:10px;margin-top:6px}#qrZoom input{flex:1;padding:0;border:0;background:transparent;accent-color:var(--sun);height:44px}#qrZoom b{min-width:38px;text-align:right}
+#qrText{font-size:15px;font-weight:600;word-break:break-all;background:#fff;color:var(--ink);border-radius:12px;padding:10px 12px;margin-top:8px;max-height:22vh;overflow:auto}
+#qrOpen{display:flex;align-items:center;justify-content:center;min-height:50px;margin-top:10px;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;text-decoration:none}
+.qrRow{display:flex;gap:10px;margin-top:10px}
+.qrRow>*{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;margin:0;border:0;border-radius:12px;background:rgba(255,255,255,.92);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer}
+#qr.done #qrFrame{display:none}#qr.done{background:#0F172A}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}#qrFrame i{animation:none;top:50%}}
 </style>
 </head>
 <body>
@@ -114,17 +126,15 @@ input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;pad
 </div>
 
 <div id="qr" role="dialog" aria-label="Quét mã QR">
-  <div class="box">
-    <h2>Quét mã QR</h2>
-    <video id="qrVideo" playsinline muted></video>
+  <div id="qrView"><video id="qrVideo" playsinline muted></video><div id="qrFrame" aria-hidden="true"><i></i></div></div>
+  <div id="qrTop"><button id="qrClose" aria-label="Đóng">✕</button><b>Quét mã QR</b><button id="qrTorch" class="hidden" aria-label="Đèn flash" aria-pressed="false">🔦</button></div>
+  <div id="qrBottom">
     <div id="qrMsg" role="status"></div>
+    <div id="qrZoom" class="hidden"><span aria-hidden="true">🔍</span><input id="qrZ" type="range" min="1" max="5" step="0.1" value="1" aria-label="Phóng to"><b id="qrZv">1x</b></div>
     <div id="qrText" class="hidden"></div>
-    <a class="btn hidden" id="qrOpen" target="_blank" rel="noopener noreferrer">Mở liên kết</a>
-    <button class="btn sec hidden" id="qrCopy">Sao chép</button>
-    <button class="btn sec hidden" id="qrAgain">Quét lại</button>
-    <label class="btn gh" for="qrFile">Chọn ảnh có mã QR</label>
+    <a class="hidden" id="qrOpen" target="_blank" rel="noopener noreferrer">Mở liên kết</a>
+    <div class="qrRow"><button class="hidden" id="qrCopy">Sao chép</button><button class="hidden" id="qrAgain">Quét lại</button><label for="qrFile">🖼️ Chọn ảnh</label></div>
     <input id="qrFile" type="file" accept="image/*" style="display:none">
-    <button class="btn gh" id="qrClose">Đóng</button>
   </div>
 </div>
 
@@ -198,22 +208,41 @@ $('save').onclick=function(){
 $('posSet').onclick=function(){grant();hideModal();open('pos','?settings=1')};
 var h=(location.hash||'').slice(1);if(APPS[h])open(h);else if(!setupDone())openSettings();
 // ===== Quét mã QR: hiện link rồi bấm mới mở (tránh mã giả mạo) =====
-var stream=null,scan=0,lib=null,canvas=document.createElement('canvas'),video=$('qrVideo');
+var stream=null,scan=0,lib=null,native=null,canvas=document.createElement('canvas'),video=$('qrVideo'),zoom=1,hw=null;
+if('BarcodeDetector' in window){try{window.BarcodeDetector.getSupportedFormats().then(function(f){if(f.indexOf('qr_code')>=0)native=new window.BarcodeDetector({formats:['qr_code']})})}catch(e){}}
 function loadLib(){
-  if(window.jsQR)return Promise.resolve();
-  if(!lib)lib=new Promise(function(ok,no){var s=document.createElement('script');s.src='/jsqr.js';s.onload=ok;s.onerror=function(){lib=null;s.remove();no(new Error('Không tải được bộ đọc QR (thiếu file jsqr.js?)'))};document.head.appendChild(s)});
+  if(!lib)lib=new Promise(function(ok,no){
+    var fail=function(){lib=null;no(new Error('Không tải được bộ đọc QR (thiếu file zxing.js / zxing.wasm?)'))};
+    var s=document.createElement('script');s.src='/zxing.js';s.onerror=function(){s.remove();fail()};
+    s.onload=function(){window.ZXingWASM.prepareZXingModule({overrides:{locateFile:function(p,pre){return /\.wasm$/.test(p)?'/zxing.wasm':pre+p}},fireImmediately:true}).then(ok,fail)};
+    document.head.appendChild(s);
+  });
   return lib;
 }
-function read(src,w,h){
-  var k=Math.min(1,1000/Math.max(w,h));canvas.width=Math.round(w*k);canvas.height=Math.round(h*k);
-  var x=canvas.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,canvas.width,canvas.height);
-  var r=window.jsQR(x.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
-  return r&&r.data;
+// z: cắt vùng giữa ảnh (zoom số / tự phóng)
+function read(src,w,h,z){
+  var sw=w/z,sh=h/z,k=Math.min(1,1280/Math.max(sw,sh));
+  canvas.width=Math.round(sw*k);canvas.height=Math.round(sh*k);
+  var x=canvas.getContext('2d',{willReadFrequently:true});x.drawImage(src,(w-sw)/2,(h-sh)/2,sw,sh,0,0,canvas.width,canvas.height);
+  function zx(){return loadLib().then(function(){return window.ZXingWASM.readBarcodes(x.getImageData(0,0,canvas.width,canvas.height),{formats:['QRCode'],tryHarder:true,tryRotate:true,tryInvert:true,maxNumberOfSymbols:1})}).then(function(r){return r[0]&&r[0].text})}
+  if(!native)return zx();
+  return native.detect(canvas).then(function(r){return r[0]&&r[0].rawValue},function(){native=null;return zx()});
 }
-function stopCam(){scan++;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}video.srcObject=null;video.classList.add('hidden')}
-function reset(){['qrText','qrOpen','qrCopy','qrAgain'].forEach(function(i){$(i).classList.add('hidden')});$('qrOpen').removeAttribute('href')}
+function setZoom(z){
+  var max=+$('qrZ').max;zoom=Math.min(max,Math.max(1,z||1));$('qrZ').value=zoom;$('qrZv').textContent=(Math.round(zoom*10)/10+'x').replace('.',',');
+  if(hw&&stream){var t=stream.getVideoTracks()[0];t.applyConstraints({advanced:[{zoom:Math.min(hw.max,hw.min*zoom)}]}).catch(function(){hw=null;setZoom(zoom)});video.style.transform=''}
+  else video.style.transform='scale('+zoom+')';
+}
+function initCam(){
+  var t=stream.getVideoTracks()[0],c=t.getCapabilities?t.getCapabilities():{};
+  hw=c.zoom&&c.zoom.max>c.zoom.min?{min:Math.max(c.zoom.min,1),max:c.zoom.max}:null;
+  $('qrZ').max=hw?Math.min(8,hw.max/hw.min):5;$('qrZoom').classList.remove('hidden');setZoom(1);
+  $('qrTorch').classList.toggle('hidden',!c.torch);$('qrTorch').setAttribute('aria-pressed','false');
+}
+function stopCam(){scan++;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}video.srcObject=null;video.style.transform='';$('qrView').classList.add('hidden');$('qrZoom').classList.add('hidden');$('qrTorch').classList.add('hidden')}
+function reset(){['qrText','qrOpen','qrCopy','qrAgain'].forEach(function(i){$(i).classList.add('hidden')});$('qrOpen').removeAttribute('href');$('qr').classList.remove('done')}
 function found(data){
-  stopCam();reset();
+  stopCam();reset();$('qr').classList.add('done');
   var url=null,t=data.trim();
   try{var u=new URL(/^www\./i.test(t)?'https://'+t:t);if(u.protocol==='http:'||u.protocol==='https:')url=u}catch(e){}
   $('qrText').textContent=url?url.href:t;$('qrText').classList.remove('hidden');$('qrAgain').classList.remove('hidden');$('qrCopy').classList.remove('hidden');$('qrCopy').textContent='Sao chép';
@@ -221,22 +250,37 @@ function found(data){
   else $('qrMsg').textContent='Mã này không chứa liên kết web.';
   if(navigator.vibrate)navigator.vibrate(80);
 }
+function noCam(t){$('qrView').classList.add('hidden');$('qr').classList.add('done');$('qrMsg').textContent=t}
 function startCam(){
-  stopCam();reset();var me=scan;video.classList.remove('hidden');$('qrMsg').textContent='Đang mở camera...';
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){video.classList.add('hidden');$('qrMsg').textContent='Máy này không mở được camera. Hãy chọn ảnh có mã QR.';return}
-  loadLib().then(function(){return navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}).then(function(s){
+  stopCam();reset();var me=scan;$('qrView').classList.remove('hidden');$('qrMsg').textContent='Đang mở camera...';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){noCam('Máy này không mở được camera. Hãy chọn ảnh có mã QR.');return}
+  loadLib().catch(function(){});
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false}).then(function(s){
     if(me!==scan){s.getTracks().forEach(function(t){t.stop()});return}
-    stream=s;video.srcObject=s;video.play().catch(function(){});$('qrMsg').textContent='Đưa mã QR vào khung.';
+    stream=s;video.srcObject=s;video.play().catch(function(){});$('qrMsg').textContent='Đưa mã QR vào khung';initCam();
+    var n=0;
     (function tick(){
       if(me!==scan)return;
-      var d=video.videoWidth&&read(video,video.videoWidth,video.videoHeight);
-      if(d)found(d);else setTimeout(tick,200);
+      if(!video.videoWidth){setTimeout(tick,80);return}
+      // lần lượt quét cả khung và phần giữa phóng 2 lần để bắt mã nhỏ
+      read(video,video.videoWidth,video.videoHeight,(hw?1:zoom)*(n++%2?2:1)).then(function(d){
+        if(me!==scan)return;if(d)found(d);else setTimeout(tick,60);
+      }).catch(function(e){if(me===scan){stopCam();noCam(e.message||'Không đọc được mã. Hãy thử chọn ảnh.');$('qrAgain').classList.remove('hidden')}});
     })();
   }).catch(function(e){
-    if(me!==scan)return;video.classList.add('hidden');
-    $('qrMsg').textContent=/NotAllowed|Security/.test(e.name)?'Chưa được phép dùng camera. Hãy cho phép trong cài đặt trình duyệt, hoặc chọn ảnh có mã QR.':(e.message||'Không mở được camera.')+' Bạn có thể chọn ảnh có mã QR.';
+    if(me!==scan)return;
+    noCam(/NotAllowed|Security/.test(e.name)?'Chưa được phép dùng camera. Hãy cho phép trong cài đặt trình duyệt, hoặc chọn ảnh có mã QR.':'Không mở được camera. Bạn có thể chọn ảnh có mã QR.');
   });
 }
+$('qrZ').oninput=function(){setZoom(+this.value)};
+var pinch=0,pz=1;function gap(e){return Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)}
+$('qrView').addEventListener('touchstart',function(e){if(e.touches.length===2){pinch=gap(e);pz=zoom}},{passive:true});
+$('qrView').addEventListener('touchmove',function(e){if(e.touches.length===2&&pinch){e.preventDefault();setZoom(pz*gap(e)/pinch)}},{passive:false});
+$('qrView').addEventListener('touchend',function(){pinch=0});
+$('qrTorch').onclick=function(){
+  if(!stream)return;var b=this,on=b.getAttribute('aria-pressed')!=='true';
+  stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:on}]}).then(function(){b.setAttribute('aria-pressed',String(on))},function(){b.classList.add('hidden')});
+};
 function closeQr(){stopCam();$('qr').classList.remove('on')}
 $('qrBtn').onclick=function(){$('qr').classList.add('on');startCam()};
 $('qrClose').onclick=closeQr;$('qrAgain').onclick=startCam;
@@ -244,13 +288,18 @@ $('qrOpen').onclick=function(){setTimeout(closeQr,300)};
 $('qrCopy').onclick=function(){var b=this;navigator.clipboard.writeText($('qrText').textContent).then(function(){b.textContent='Đã sao chép'},function(){b.textContent='Không sao chép được'})};
 $('qrFile').onchange=function(){
   var f=this.files[0];this.value='';if(!f)return;
-  stopCam();reset();$('qrMsg').textContent='Đang đọc ảnh...';
-  loadLib().then(function(){
-    var img=new Image(),src=URL.createObjectURL(f);
-    img.onload=function(){var d=read(img,img.naturalWidth,img.naturalHeight);URL.revokeObjectURL(src);if(d)found(d);else{$('qrMsg').textContent='Không tìm thấy mã QR trong ảnh.';$('qrAgain').classList.remove('hidden')}};
-    img.onerror=function(){$('qrMsg').textContent='Không đọc được ảnh này.';$('qrAgain').classList.remove('hidden')};
-    img.src=src;
-  }).catch(function(e){$('qrMsg').textContent=e.message});
+  stopCam();reset();noCam('Đang đọc ảnh...');var me=scan,src=URL.createObjectURL(f),img=new Image();
+  function miss(t){URL.revokeObjectURL(src);if(me!==scan)return;$('qrMsg').textContent=t;$('qrAgain').classList.remove('hidden')}
+  img.onerror=function(){miss('Không đọc được ảnh này.')};
+  img.onload=function(){
+    var zs=[1,2,3];(function next(){
+      read(img,img.naturalWidth,img.naturalHeight,zs.shift()).then(function(d){
+        if(me!==scan){URL.revokeObjectURL(src);return}
+        if(d){URL.revokeObjectURL(src);found(d)}else if(zs.length)next();else miss('Không tìm thấy mã QR trong ảnh.');
+      }).catch(function(e){miss(e.message||'Không đọc được ảnh này.')});
+    })();
+  };
+  img.src=src;
 };
 document.addEventListener('visibilitychange',function(){if(document.hidden&&stream){closeQr()}});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){})}
