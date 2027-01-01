@@ -249,7 +249,17 @@ function found(data){
   if(url){$('qrOpen').href=url.href;$('qrOpen').classList.remove('hidden');$('qrMsg').textContent='Trang đích: '+url.hostname+'. Kiểm tra rồi bấm Mở.'}
   else $('qrMsg').textContent='Mã này không chứa liên kết web.';
   if(navigator.vibrate)navigator.vibrate(80);
+  // trang của công ty: mở luôn, không cần bấm
+  if(url&&trusted(url)){$('qrMsg').textContent='Đang mở '+url.hostname+'...';location.assign(url.href)}
 }
+function trusted(u){return u.protocol==='https:'&&!u.username&&/(^|\.)(dienmayxanh\.com|thegioididong\.com)$/.test(u.hostname)}
+var warmed=false;
+function warm(){   // nối sẵn tới trang hay quét
+  if(warmed)return;warmed=true;
+  ['https://www.dienmayxanh.com','https://www.thegioididong.com'].forEach(function(h){var l=document.createElement('link');l.rel='preconnect';l.href=h;document.head.appendChild(l)});
+}
+// quay lại bằng nút Back thì đóng khung quét
+window.addEventListener('pageshow',function(e){if(e.persisted)closeQr()});
 function noCam(t){$('qrView').classList.add('hidden');$('qr').classList.add('done');$('qrMsg').textContent=t}
 function startCam(){
   stopCam();reset();var me=scan;$('qrView').classList.remove('hidden');$('qrMsg').textContent='Đang mở camera...';
@@ -282,7 +292,9 @@ $('qrTorch').onclick=function(){
   stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:on}]}).then(function(){b.setAttribute('aria-pressed',String(on))},function(){b.classList.add('hidden')});
 };
 function closeQr(){stopCam();$('qr').classList.remove('on')}
-$('qrBtn').onclick=function(){$('qr').classList.add('on');startCam()};
+$('qrBtn').onclick=function(){$('qr').classList.add('on');warm();startCam()};
+// tải sẵn bộ đọc mã khi máy rảnh để lần quét đầu không phải chờ
+setTimeout(function(){if(!native)loadLib().catch(function(){})},1500);
 $('qrClose').onclick=closeQr;$('qrAgain').onclick=startCam;
 $('qrOpen').onclick=function(){setTimeout(closeQr,300)};
 $('qrCopy').onclick=function(){var b=this;navigator.clipboard.writeText($('qrText').textContent).then(function(){b.textContent='Đã sao chép'},function(){b.textContent='Không sao chép được'})};
