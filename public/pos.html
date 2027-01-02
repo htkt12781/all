@@ -93,6 +93,7 @@
               <input type="text" id="tenSP" list="spSuggestions" oninput="onProductInput()" placeholder="VD: iPhone 18 Pro Max, Karofi..."
                 class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
               <datalist id="spSuggestions"></datalist>
+              <div id="dqBadge" class="hidden mt-1 text-[11px] rounded px-2 py-1 border"></div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Giá niêm yết (đ):</label>
@@ -527,7 +528,7 @@ if (price > min && price <= max) return fee;
 return 0;
 }
 function initApp() {
-document.getElementById("spSuggestions").innerHTML = db.sanPham.map(sp => `<option value="${esc(sp.TenSP)}">`).join("");
+veGoiY(); taiDQ();
 const hangs = [...new Set(DV_THAY_LOI.map(x => x.hang))];
 document.getElementById("loiHangSelect").innerHTML = hangs.map(h => `<option value="${h}">${h}</option>`).join("");
 onLoiHangChange();
@@ -542,9 +543,41 @@ if (hit) return hit;
 if (n === "điện thoại") return /iphone/i.test(ten) ? "iPhone" : "Điện thoại Android";
 return null;
 }
+/* ===== Sản phẩm đặc quyền: bản lưu dacquyen.json, sau đó lấy bản mới nhất từ Sheet ===== */
+let DQ = [];
+function veGoiY() {
+const co = new Set();
+const sp = db.sanPham.map(x => { co.add(String(x.TenSP).trim().toLowerCase()); return `<option value="${esc(x.TenSP)}">`; });
+const dq = DQ.filter(x => !co.has(x[0].toLowerCase())).map(x => `<option value="${esc(x[0])}"${x[4] ? ' label="★ Đặc quyền"' : ""}>`);
+document.getElementById("spSuggestions").innerHTML = sp.concat(dq).join("");
+}
+const timDQ = (val) => val ? DQ.find(x => x[0].toLowerCase() === val || x[1] === val) : null;
+function nhomDQ(raw) {
+if (/tivi/i.test(raw)) return "Tivi";
+if (/giặt|sấy|rửa/i.test(raw)) return "Máy giặt/Máy sấy/MRC";
+if (/tủ/i.test(raw)) return "Tủ lạnh/Tủ đông/Tủ mát";
+if (/máy lạnh/i.test(raw)) return "Máy lạnh";
+return null;
+}
+function veDQ() {
+const o = document.getElementById("dqBadge");
+const x = timDQ(document.getElementById("tenSP").value.trim().toLowerCase());
+o.classList.toggle("hidden", !x);
+if (!x) return;
+o.className = "mt-1 text-[11px] rounded px-2 py-1 border " + (x[4] ? "bg-amber-50 border-amber-300 text-amber-900" : "bg-slate-50 border-slate-200 text-slate-500");
+o.innerHTML = (x[4] ? "<b>★ SẢN PHẨM ĐẶC QUYỀN</b>" : "Không thuộc sản phẩm đặc quyền") + (x[3] ? " · " + esc(x[3]) : "") + (x[5] ? `<div>${esc(x[5])}</div>` : "") + (x[6] ? '<div class="font-semibold text-rose-700">Mã đã ngừng kinh doanh</div>' : "");
+}
+async function taiDQ() {
+const nhan = (items) => { if (Array.isArray(items) && items.length) { DQ = items; veGoiY(); veDQ(); } };
+try { nhan((await (await fetch("dacquyen.json", { cache: "no-store" })).json()).items); } catch (e) {}
+try { if (cfg.apiUrl) nhan((await (await fetch(cfg.apiUrl + (cfg.apiUrl.includes("?") ? "&" : "?") + "action=dacquyen")).json()).items); } catch (e) {}
+}
 function onProductInput() {
 const val = document.getElementById("tenSP").value.trim().toLowerCase();
 const found = db.sanPham.find(sp => String(sp.TenSP).trim().toLowerCase() === val);
+const dqSp = timDQ(val);
+if (!found && dqSp && nhomDQ(dqSp[2])) document.getElementById("nhomHang").value = nhomDQ(dqSp[2]);
+veDQ();
 if (found) {
 const nhom = matchNhom(found.NhomHang, val);
 if (nhom) document.getElementById("nhomHang").value = nhom;
@@ -967,7 +1000,7 @@ const data = await res.json();
 if (data.status === "error" || data.result === "error") throw new Error("Web App trả về lỗi");
 if (data.sanPham?.length) {
 db.sanPham = data.sanPham;
-document.getElementById("spSuggestions").innerHTML = db.sanPham.map(sp => `<option value="${esc(sp.TenSP)}">`).join("");
+veGoiY();
 }
 recalcCurrent();
 badge.innerText = "✓ Đã đồng bộ Google Sheet lúc " + new Date().toLocaleTimeString();
